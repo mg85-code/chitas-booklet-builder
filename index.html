@@ -2,10 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>try{var t=localStorage.getItem("cbb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
-    <title>Chitas Booklet Builder — Public</title>
+    <link rel="icon" type="image/png" href="assets/icon-192.png" />
+    <title>Chitas Booklet Builder</title>
+    <meta name="description" content="Build a printable Chitas booklet: Chumash with Rashi, Tehillim, Tanya, Hayom Yom, Rambam and more. Pick the days and sections, then save a PDF." />
+    <meta name="theme-color" content="#16233f" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="assets/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Chitas Booklet" />
+    <meta property="og:title" content="Chitas Booklet Builder" />
+    <meta property="og:description" content="Pick the days and sections, get a printable Chitas booklet PDF." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://mg85-code.github.io/chitas-booklet-builder/assets/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -34,7 +46,7 @@
         --font-sefer: "Frank Ruhl Libre", Georgia, "Times New Roman", serif;
       }
       @media (prefers-color-scheme: dark) {
-        :root {
+        :root:not([data-theme]) {
           --bg: #12100c;
           --surface: #1d1a14;
           --surface-2: #26221a;
@@ -47,6 +59,20 @@
           --danger: #e08a8a;
         }
       }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+          --bg: #12100c;
+          --surface: #1d1a14;
+          --surface-2: #26221a;
+          --text: #ece4cf;
+          --ink: #d8c690;
+          --dim: #a2937a;
+          --border: #3d3627;
+          --accent: #c9a24a;
+          --accent-ink: #e3c878;
+          --danger: #e08a8a;
+      }
+      :root[data-theme="light"] { color-scheme: light; }
       * { box-sizing: border-box; }
       /* Hebrew segments inside English lines stay in Hebrew reading order. */
       [dir="rtl"] { unicode-bidi: isolate; }
@@ -222,9 +248,99 @@
       .pdf-capture .paper { box-shadow: none !important; }
       .hidden-stage { position: absolute; left: -99999px; top: 0; pointer-events: none; }
       .measurer { position: absolute; visibility: hidden; pointer-events: none; left: -9999px; top: 0; box-shadow: none; }
+
+      /* ===== app shell, popups, polish ===== */
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .topbar {
+        position: sticky; top: 0; z-index: 20;
+        background: var(--surface); border-bottom: 1px solid var(--border);
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        padding-top: env(safe-area-inset-top);
+      }
+      .topbar-in { max-width: 1024px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 12px; }
+      .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; color: var(--ink); text-decoration: none; }
+      .brand img { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; }
+      .brand span { font-family: var(--font-display); font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .tb-actions { display: flex; gap: 8px; flex-shrink: 0; }
+      .tb-btn {
+        border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
+        color: var(--ink); padding: 6px 12px; font-size: 14px; min-height: 2.25rem;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .tb-btn[hidden] { display: none; }
+      .tb-btn:hover { border-color: var(--accent); }
+      .tb-btn .ic { font-size: 16px; line-height: 1; }
+      @media (max-width: 560px) { .tb-btn .lbl { display: none; } .tb-btn { padding: 6px 10px; } .brand span { font-size: 16px; } }
+      .btn-ink:hover, .btn-big:hover { filter: brightness(1.12); }
+      .btn-line:hover, .chip:hover { border-color: var(--accent); }
+      .site-foot { max-width: 1024px; margin: 0 auto; padding: 8px 16px calc(40px + env(safe-area-inset-bottom)); text-align: center; font-size: 13px; color: var(--dim); }
+      .site-foot button { border: none; background: none; color: var(--accent-ink); text-decoration: underline; padding: 6px 8px; min-height: 2.25rem; font-size: 13px; }
+      .overlay {
+        position: fixed; inset: 0; z-index: 100; background: rgba(8,10,20,0.62);
+        display: flex; align-items: center; justify-content: center; padding: 16px;
+        overflow-y: auto;
+      }
+      .overlay[hidden] { display: none; }
+      .sheet {
+        width: 100%; max-width: 460px; max-height: calc(100vh - 32px); overflow-y: auto;
+        background: var(--surface); color: var(--text);
+        border: 2px solid var(--accent); border-radius: 16px;
+        box-shadow: 0 24px 70px rgba(0,0,0,0.5), 0 0 0 6px rgba(0,0,0,0.12);
+        padding: 22px 20px 20px;
+      }
+      .sheet h2 { margin: 0 0 4px; font-family: var(--font-display); font-weight: 400; font-size: 22px; color: var(--ink); }
+      .sheet .sub { margin: 0 0 16px; font-size: 14px; color: var(--dim); }
+      .sheet p { margin: 0 0 12px; font-size: 14px; }
+      .sheet label.f { display: block; font-size: 13px; color: var(--dim); margin: 14px 0 6px; }
+      .sheet textarea, .sheet input[type=text] {
+        width: 100%; border: 1px solid var(--border); border-radius: 8px;
+        background: var(--bg); color: var(--text); padding: 10px 12px; font-size: 16px;
+      }
+      .sheet textarea { min-height: 110px; resize: vertical; }
+      .stars { display: flex; gap: 6px; }
+      .stars button {
+        border: 1px solid var(--border); background: var(--bg); border-radius: 10px;
+        font-size: 26px; line-height: 1; width: 48px; min-height: 48px; color: var(--border);
+      }
+      .stars button.on { color: #e0a81c; border-color: var(--accent); background: var(--surface-2); }
+      .sheet-actions { display: flex; flex-direction: column-reverse; gap: 12px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+      @media (min-width: 480px) { .sheet-actions { flex-direction: row; justify-content: flex-end; } }
+      .sheet-actions .btn-big { width: 100%; }
+      @media (min-width: 480px) { .sheet-actions .btn-big, .sheet-actions .btn-line { width: auto; min-width: 120px; } }
+      .sheet-actions .btn-line { padding: 12px 24px; font-size: 16px; min-height: 2.75rem; }
+      .sheet ul { margin: 0 0 12px; padding-left: 20px; font-size: 14px; }
+      .sheet li { margin-bottom: 6px; }
+      .sheet .msg { font-size: 14px; margin-top: 12px; }
+      .sheet .msg.err { color: var(--danger); }
+      .toast {
+        position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+        background: var(--ink); color: var(--surface); padding: 10px 18px; border-radius: 999px;
+        font-size: 14px; z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,0.35); max-width: 90vw;
+      }
+      .toast[hidden] { display: none; }
+      .quick { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .quick .cap { font-size: 12px; color: var(--dim); }
+      .tiny { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 13px; min-height: 2rem; }
+      .tiny:hover { border-color: var(--accent); }
+      @media print { .topbar, .site-foot, .overlay, .toast { display: none !important; } }
+      @media (prefers-reduced-motion: no-preference) {
+        .sheet { animation: pop .16s ease-out; }
+        @keyframes pop { from { transform: translateY(10px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+      }
     </style>
   </head>
   <body>
+    <header class="topbar">
+      <div class="topbar-in">
+        <a class="brand" href="./" aria-label="Chitas Booklet Builder home"><img src="assets/icon-192.png" alt="" /><span>Chitas Booklet Builder</span></a>
+        <div class="tb-actions">
+          <button type="button" class="tb-btn" id="install-btn" hidden><span class="ic">⬇</span><span class="lbl">Install</span></button>
+          <button type="button" class="tb-btn" id="share-btn" aria-label="Share this page"><span class="ic">⇪</span><span class="lbl">Share</span></button>
+          <button type="button" class="tb-btn" id="fb-btn" aria-label="Send feedback"><span class="ic">✎</span><span class="lbl">Feedback</span></button>
+          <button type="button" class="tb-btn" id="theme-btn" aria-label="Change theme"><span class="ic" id="theme-ic">◐</span><span class="lbl" id="theme-lbl">Auto</span></button>
+        </div>
+      </div>
+    </header>
     <main>
       <!-- ============================ BUILDER ============================ -->
       <section id="builder-view" aria-label="Build a new booklet">
@@ -359,6 +475,58 @@
         <div class="pages" id="pages"></div>
       </section>
     </main>
+
+    <footer class="site-foot">
+      Text from Chabad.org Daily Study. Made in your browser, nothing is uploaded.<br />
+      <button type="button" id="about-btn">About and help</button> · <button type="button" id="fb-btn2">Send feedback</button>
+    </footer>
+
+    <div class="overlay" id="fb-ov" hidden role="dialog" aria-modal="true" aria-labelledby="fb-h">
+      <div class="sheet">
+        <div id="fb-form">
+          <h2 id="fb-h">Send feedback</h2>
+          <p class="sub">Tell me what works, what is missing, or what broke.</p>
+          <label class="f">How is it so far? (optional)</label>
+          <div class="stars" id="fb-stars" role="group" aria-label="Rating"></div>
+          <label class="f" for="fb-text">Your feedback</label>
+          <textarea id="fb-text" maxlength="900" placeholder="Type here"></textarea>
+          <label class="f" for="fb-name">Name (optional)</label>
+          <input type="text" id="fb-name" maxlength="30" autocomplete="off" />
+          <p class="msg err" id="fb-err" hidden></p>
+          <div class="sheet-actions">
+            <button type="button" class="btn-line" id="fb-cancel">Cancel</button>
+            <button type="button" class="btn-big" id="fb-send">Send feedback</button>
+          </div>
+        </div>
+        <div id="fb-done" hidden>
+          <h2>Thank you</h2>
+          <p class="sub">Your feedback was sent.</p>
+          <div class="sheet-actions"><button type="button" class="btn-big" id="fb-close">Close</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="ab-ov" hidden role="dialog" aria-modal="true" aria-labelledby="ab-h">
+      <div class="sheet">
+        <h2 id="ab-h">About and help</h2>
+        <p class="sub">Printable Chitas booklets, made on the spot.</p>
+        <ul>
+          <li>Choose the days (one day, a week, today until Shabbos, or custom dates).</li>
+          <li>Tick the sections you want, then choose language, layout, paper size and text size.</li>
+          <li>Press Build booklet to preview it, then save the PDF to print or read on your phone.</li>
+          <li>Layout "Booklet" orders the pages so a double-sided print folds into a booklet.</li>
+          <li>Your choices are remembered on this device.</li>
+        </ul>
+        <p>The text comes from the Daily Study on Chabad.org. A few sections could not be fetched for some days. The booklet marks the gap and links to that day on Chabad.org.</p>
+        <p>Nothing you pick is uploaded. Feedback you send is the only thing that leaves your device, and only if you press Send.</p>
+        <div class="sheet-actions">
+          <button type="button" class="btn-line" id="ab-fb">Send feedback</button>
+          <button type="button" class="btn-big" id="ab-close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
 
     <!-- Hidden stages: measurer + splitter scratch (in the page's own
          typeface, so measured heights match the printed page), and the
@@ -837,8 +1005,8 @@
         var note = $("preload-note");
         var first = DATA.days[RANGE_MIN], last = DATA.days[RANGE_MAX];
         note.innerHTML = "";
-        note.appendChild(el("b", null, "Public edition: "));
-        note.appendChild(document.createTextNode("the days " + rangeLabel(RANGE_MIN, RANGE_MAX)));
+        note.appendChild(el("b", null, "Available days: "));
+        note.appendChild(document.createTextNode(rangeLabel(RANGE_MIN, RANGE_MAX)));
         if (first && last && first.hebrewDateHe && last.hebrewDateHe) {
           note.appendChild(document.createTextNode(" ("));
           var hSpan = el("span", null, first.hebrewDateHe + " – " + last.hebrewDateHe);
@@ -847,10 +1015,7 @@
           note.appendChild(document.createTextNode(")"));
         }
         note.appendChild(document.createTextNode(
-          " are loaded in this page, with their daily-study text fetched from Chabad.org. " +
-          "A handful of sections could not be fetched when this edition was prepared — " +
-          "wherever one is missing, the booklet marks the gap and links to that day's page on Chabad.org. " +
-          "Pick any of the loaded days below — the booklet is built on the spot and downloaded as a PDF."));
+          " are available. Text is from Chabad.org. If a section is missing for a day, the booklet marks the gap and links to that day on Chabad.org."));
         $("preset-chips").querySelectorAll("button").forEach(function (c) {
           c.addEventListener("click", function () { choosePreset(c.getAttribute("data-preset")); });
         });
@@ -1731,6 +1896,167 @@
         window.scrollTo(0, 0);
       });
       initBuilder();
+    </script>
+    <script>
+      "use strict";
+      (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var KEY = "cbb-prefs-v1";
+        function toast(msg) {
+          var t = $("toast"); t.textContent = msg; t.hidden = false;
+          clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 2600);
+        }
+
+        /* ---------- theme: auto / light / dark ---------- */
+        var root = document.documentElement;
+        function themeNow() { var t = root.getAttribute("data-theme"); return t === "light" || t === "dark" ? t : "auto"; }
+        function paintTheme() {
+          var t = themeNow();
+          $("theme-ic").textContent = t === "dark" ? "☾" : t === "light" ? "☀" : "◐";
+          $("theme-lbl").textContent = t === "dark" ? "Dark" : t === "light" ? "Light" : "Auto";
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute("content", t === "dark" ? "#1d1a14" : "#16233f");
+        }
+        $("theme-btn").addEventListener("click", function () {
+          var n = { auto: "light", light: "dark", dark: "auto" }[themeNow()];
+          if (n === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", n);
+          try { if (n === "auto") localStorage.removeItem("cbb-theme"); else localStorage.setItem("cbb-theme", n); } catch (e) {}
+          paintTheme();
+        });
+        paintTheme();
+
+        /* ---------- remember choices on this device ---------- */
+        var SEL = { language: "opt-language", translationLayout: "opt-translation", hebrewLayout: "opt-hebrewlayout", density: "opt-density", layout: "opt-layout", pageSize: "opt-pagesize", fontSize: "opt-fontsize" };
+        function save() {
+          try {
+            var o = { sections: state.sections.slice() };
+            Object.keys(SEL).forEach(function (k) { o[k] = state[k]; });
+            localStorage.setItem(KEY, JSON.stringify(o));
+          } catch (e) {}
+        }
+        function restore() {
+          var o; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { o = null; }
+          if (!o) return;
+          Object.keys(SEL).forEach(function (k) {
+            var sel = $(SEL[k]);
+            if (o[k] && sel && Array.prototype.some.call(sel.options, function (op) { return op.value === o[k]; })) {
+              sel.value = o[k]; state[k] = o[k];
+            }
+          });
+          $("fmt-translation").hidden = state.language !== "both";
+          $("fmt-hebrewlayout").hidden = state.language !== "hebrew";
+          if (Array.isArray(o.sections)) {
+            var ok = o.sections.filter(function (x) { return SECTION_KEYS.indexOf(x) >= 0; });
+            if (ok.length) { state.sections = ok; renderSections(); }
+          }
+        }
+        restore();
+        document.addEventListener("change", function () { setTimeout(save, 0); });
+        $("build-btn").addEventListener("click", save);
+
+        /* quick section picks */
+        var secField = document.querySelector("fieldset.sections");
+        if (secField) {
+          var q = document.createElement("div"); q.className = "quick";
+          q.innerHTML = '<span class="cap">Quick pick:</span>';
+          [["All", function () { return SECTION_KEYS.slice(); }],
+           ["Classic Chitas", function () { return ["chumash", "tehillim", "tanya"].filter(function (x) { return SECTION_KEYS.indexOf(x) >= 0; }); }],
+           ["None", function () { return []; }]].forEach(function (p) {
+            var b = document.createElement("button"); b.type = "button"; b.className = "tiny"; b.textContent = p[0];
+            b.addEventListener("click", function () { state.sections = p[1](); renderSections(); save(); });
+            q.appendChild(b);
+          });
+          var grid = $("sec-grid"); grid.parentNode.insertBefore(q, grid);
+        }
+
+        /* ---------- popups ---------- */
+        var lastFocus = null;
+        function openOv(id, focusId) { lastFocus = document.activeElement; $(id).hidden = false; document.body.style.overflow = "hidden"; var f = $(focusId); if (f) f.focus(); }
+        function closeOv(id) { $(id).hidden = true; document.body.style.overflow = ""; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+        ["fb-ov", "ab-ov"].forEach(function (id) {
+          $(id).addEventListener("mousedown", function (e) { if (e.target === $(id)) closeOv(id); });
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") ["fb-ov", "ab-ov"].forEach(function (id) { if (!$(id).hidden) closeOv(id); });
+        });
+
+        /* ---------- feedback ---------- */
+        var stars = 0;
+        var sbox = $("fb-stars");
+        for (var i = 1; i <= 5; i++) (function (n) {
+          var b = document.createElement("button"); b.type = "button"; b.textContent = "★"; b.setAttribute("aria-label", n + (n === 1 ? " star" : " stars"));
+          b.addEventListener("click", function () { stars = stars === n ? 0 : n; paintStars(); });
+          sbox.appendChild(b);
+        })(i);
+        function paintStars() { Array.prototype.forEach.call(sbox.children, function (b, k) { b.classList.toggle("on", k < stars); }); }
+        function openFb() {
+          $("fb-form").hidden = false; $("fb-done").hidden = true; $("fb-err").hidden = true;
+          $("fb-send").disabled = false; $("fb-send").textContent = "Send feedback";
+          closeOv("ab-ov"); openOv("fb-ov", "fb-text");
+        }
+        $("fb-btn").addEventListener("click", openFb);
+        $("fb-btn2").addEventListener("click", openFb);
+        $("ab-fb").addEventListener("click", openFb);
+        $("fb-cancel").addEventListener("click", function () { closeOv("fb-ov"); });
+        $("fb-close").addEventListener("click", function () { closeOv("fb-ov"); });
+        $("about-btn").addEventListener("click", function () { openOv("ab-ov", "ab-close"); });
+        $("ab-close").addEventListener("click", function () { closeOv("ab-ov"); });
+
+        var CFG = {"projectId":"my-apps-33331","appId":"1:894812263925:web:2eadad69b340f4141efcbc","apiKey":"AIzaSyBOGMesB7arLJa3SxAsqnMeVs1LjyZmBsI","authDomain":"ai-finds.web.app"};
+        var fbp = null;
+        function fbInit() {
+          if (fbp) return fbp;
+          var V = "10.12.0", B = "https://www.gstatic.com/firebasejs/" + V + "/";
+          fbp = Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js")]).then(function (m) {
+            var app = m[0].initializeApp(CFG, "cbb");
+            return { U: m[1], F: m[2], auth: m[1].getAuth(app), db: m[2].getFirestore(app) };
+          });
+          fbp.catch(function () { fbp = null; });
+          return fbp;
+        }
+        $("fb-send").addEventListener("click", function () {
+          var text = $("fb-text").value.trim(), err = $("fb-err");
+          if (!text && !stars) { err.textContent = "Write a note or pick a star rating first."; err.hidden = false; return; }
+          err.hidden = true;
+          var btn = $("fb-send"); btn.disabled = true; btn.textContent = "Sending...";
+          var head = "[Chitas Booklet" + (stars ? " " + stars + "/5" : "") + "] ";
+          var body = (head + text).slice(0, 1000);
+          fbInit().then(function (x) {
+            return (x.auth.currentUser ? Promise.resolve() : x.U.signInAnonymously(x.auth)).then(function () {
+              return x.F.addDoc(x.F.collection(x.db, "feedback"), { text: body, name: $("fb-name").value.trim().slice(0, 30), createdAt: x.F.serverTimestamp() });
+            });
+          }).then(function () {
+            $("fb-text").value = ""; $("fb-name").value = ""; stars = 0; paintStars();
+            $("fb-form").hidden = true; $("fb-done").hidden = false; $("fb-close").focus();
+          }).catch(function () {
+            btn.disabled = false; btn.textContent = "Try again";
+            err.textContent = "Could not send. Check your connection and try again."; err.hidden = false;
+          });
+        });
+
+        /* ---------- share ---------- */
+        $("share-btn").addEventListener("click", function () {
+          var url = location.origin + location.pathname;
+          if (navigator.share) {
+            navigator.share({ title: "Chitas Booklet Builder", text: "Build a printable Chitas booklet", url: url }).catch(function () {});
+          } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(url).then(function () { toast("Link copied"); }, function () { toast(url); });
+          } else { toast(url); }
+        });
+
+        /* ---------- install (PWA) ---------- */
+        var deferred = null;
+        window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; $("install-btn").hidden = false; });
+        window.addEventListener("appinstalled", function () { $("install-btn").hidden = true; toast("Installed"); });
+        $("install-btn").addEventListener("click", function () {
+          if (deferred) { deferred.prompt(); deferred = null; $("install-btn").hidden = true; }
+        });
+        var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
+        if (ios) { $("install-btn").hidden = false; $("install-btn").addEventListener("click", function () { toast("Tap Share, then Add to Home Screen"); }); }
+        if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+          navigator.serviceWorker.register("sw.js").catch(function () {});
+        }
+      })();
     </script>
   </body>
 </html>
