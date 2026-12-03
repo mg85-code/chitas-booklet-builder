@@ -1,0 +1,1736 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Chitas Booklet Builder — Public</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Marcellus&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Chitas Booklet Builder — public edition.
+         Sefer-classical theme, matching the private builder: Marcellus for
+         display type, Frank Ruhl Libre for Hebrew and body serif. The app
+         chrome is warm parchment; the printed page is always pure white
+         with grayscale text (black-and-white printer friendly). */
+      :root {
+        color-scheme: light dark;
+        --bg: #efe7d3;
+        --surface: #faf5ea;
+        --surface-2: #f3ecda;
+        --text: #232946;
+        --ink: #16233f;
+        --dim: #6f6450;
+        --border: #ddd0b2;
+        --accent: #a87f24;
+        --accent-ink: #7c5d14;
+        --danger: #9c2b2b;
+        --font-display: "Marcellus", "Frank Ruhl Libre", Georgia, serif;
+        --font-sefer: "Frank Ruhl Libre", Georgia, "Times New Roman", serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #12100c;
+          --surface: #1d1a14;
+          --surface-2: #26221a;
+          --text: #ece4cf;
+          --ink: #d8c690;
+          --dim: #a2937a;
+          --border: #3d3627;
+          --accent: #c9a24a;
+          --accent-ink: #e3c878;
+          --danger: #e08a8a;
+        }
+      }
+      * { box-sizing: border-box; }
+      /* Hebrew segments inside English lines stay in Hebrew reading order. */
+      [dir="rtl"] { unicode-bidi: isolate; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sefer);
+        font-size: 16px;
+        line-height: 1.45;
+        -webkit-text-size-adjust: 100%;
+      }
+      button, select, input { font: inherit; color: inherit; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { cursor: pointer; }
+      button:disabled { cursor: default; }
+      main { max-width: 1024px; margin: 0 auto; padding: 24px 16px 64px; }
+      h1.display, h2.display {
+        font-family: var(--font-display);
+        font-weight: 400;
+        color: var(--ink);
+        margin: 0;
+      }
+      h1.display { font-size: 30px; line-height: 36px; }
+      h2.display { font-size: 20px; line-height: 28px; }
+      .lede { margin-top: 4px; font-size: 14px; color: var(--dim); max-width: 620px; }
+      .card {
+        margin-top: 20px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface);
+        padding: 16px;
+      }
+      @media (min-width: 640px) { .card { padding: 20px; } }
+
+      /* preset chips + segmented buttons */
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-size: 14px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        min-height: 2.25rem;
+      }
+      .chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: transparent; }
+      .chip.accent[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+      /* dates summary bar */
+      .dates-bar {
+        margin-top: 16px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+        border: 1px solid var(--border); border-radius: 8px;
+        background: var(--surface-2); padding: 10px 12px;
+      }
+      .dates-bar .grow { flex: 1 1 160px; min-width: 0; }
+      .dates-bar .cap { font-size: 12px; color: var(--dim); }
+      .dates-bar .val { font-size: 16px; color: var(--ink); }
+      .btn-ink {
+        border: none; border-radius: 8px;
+        background: var(--ink); color: var(--surface);
+        padding: 8px 16px; font-size: 14px; font-weight: 500;
+      }
+      .btn-line {
+        border: 1px solid var(--border); border-radius: 8px;
+        background: var(--surface); padding: 8px 16px; font-size: 14px;
+      }
+      .btn-big {
+        border: none; border-radius: 8px; width: 100%;
+        background: var(--ink); color: var(--surface);
+        padding: 12px 24px; font-size: 16px; font-weight: 500;
+      }
+      @media (min-width: 640px) { .btn-big { width: auto; } }
+      .btn-big:disabled, .btn-ink:disabled { opacity: 0.5; }
+
+      /* calendar */
+      .cal { margin-top: 12px; max-width: 430px; }
+      .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .cal-nav {
+        border: 1px solid var(--border); border-radius: 8px;
+        background: var(--surface); padding: 4px 10px; font-size: 12px; min-height: 2rem;
+      }
+      .cal-title { text-align: center; min-width: 0; }
+      .cal-title .t { font-size: 14px; font-weight: 500; color: var(--ink); }
+      .cal-title .s { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 11px; color: var(--dim); margin-top: 6px; }
+      .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 2px; }
+      .cal-day {
+        border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
+        padding: 4px 2px 3px; min-height: 40px;
+        display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0;
+      }
+      .cal-day .d1 { font-size: 14px; line-height: 1.15; font-weight: 500; }
+      .cal-day .d2 { font-size: 9px; line-height: 1.15; opacity: 0.8; }
+      .cal-day.out { opacity: 0.4; }
+      .cal-day.sel { background: var(--surface-2); border-color: var(--accent); }
+      .cal-day.edge { background: var(--ink); color: var(--surface); border-color: transparent; }
+      .cal-day.today { box-shadow: 0 0 0 2px var(--accent); }
+      .cal-day:disabled { opacity: 0.28; cursor: default; box-shadow: none; }
+      .hint { margin-top: 12px; font-size: 14px; color: var(--dim); }
+      #custom-inputs { display: flex; flex-wrap: wrap; gap: 12px; }
+      #custom-inputs[hidden] { display: none; }
+      .heb-line { margin-top: 16px; font-size: 18px; color: var(--ink); }
+      .heb-line .tr { color: var(--dim); font-size: 15px; }
+      .parsha-line { margin-top: 8px; font-size: 16px; color: var(--ink); }
+      .parsha-line .cap { color: var(--dim); }
+
+      /* sections checklist — the user explicitly asked for checkboxes in
+         the original builder; each label is a full tap target. */
+      fieldset.sections { border: none; margin: 24px 0 0; padding: 0; }
+      fieldset.sections legend { font-size: 14px; font-weight: 500; color: var(--ink); padding: 0; }
+      .sec-grid { margin-top: 8px; display: grid; grid-template-columns: 1fr; gap: 8px; }
+      @media (min-width: 640px) { .sec-grid { grid-template-columns: 1fr 1fr; } }
+      .sec-item {
+        display: flex; align-items: flex-start; gap: 12px;
+        border: 1px solid var(--border); border-radius: 8px;
+        padding: 10px 12px; cursor: pointer; min-height: 3rem;
+      }
+      .sec-item.on { border-color: var(--accent); background: var(--surface-2); }
+      .sec-item input { margin-top: 4px; accent-color: var(--accent); width: 18px; height: 18px; flex-shrink: 0; }
+      .sec-item .nm { display: block; font-size: 14px; font-weight: 500; }
+      .sec-item .nm .he { color: var(--dim); font-weight: 400; }
+      .sec-item .bl { display: block; font-size: 12px; color: var(--dim); }
+      .sec-item .gap-note { display: block; font-size: 12px; color: var(--danger); margin-top: 2px; }
+
+      /* format selects */
+      .fmt-grid { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (min-width: 1024px) { .fmt-grid { grid-template-columns: repeat(4, 1fr); } }
+      .fmt { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+      .fmt .cap { color: var(--dim); }
+      .fmt select {
+        border: 1px solid var(--border); border-radius: 8px;
+        background: var(--surface); padding: 8px 12px; width: 100%;
+      }
+      .form-err { margin-top: 16px; font-size: 14px; color: var(--danger); }
+      .fine { margin-top: 8px; font-size: 12px; color: var(--dim); }
+      .preload-note {
+        margin-top: 16px; border: 1px solid var(--border); border-radius: 8px;
+        background: var(--surface-2); padding: 10px 12px; font-size: 14px; color: var(--text);
+      }
+      .preload-note b { color: var(--ink); }
+
+      /* booklet view controls */
+      .view-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 16px; }
+      .seg { display: flex; align-items: center; gap: 6px; }
+      .seg .cap { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); }
+      .seg .opts { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+      .seg .opts button {
+        border: none; background: var(--surface); color: var(--text);
+        padding: 6px 10px; font-size: 14px; min-height: 2.25rem;
+      }
+      .seg .opts button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+      .view-note { font-size: 14px; color: var(--dim); margin: 0 0 12px; }
+      .view-err { font-size: 14px; color: var(--danger); margin: 0 0 12px; }
+      .back-link {
+        border: none; background: none; padding: 8px 4px; min-height: 2.25rem;
+        color: var(--accent-ink); font-size: 14px;
+      }
+      .pages { display: flex; flex-direction: column; gap: 32px; align-items: center; margin-top: 8px; }
+      .scaled { width: 100%; overflow: hidden; }
+      .scaled > .inner { transform-origin: top left; }
+
+      /* the printed page: always pure white, grayscale throughout */
+      .paper {
+        background: #ffffff;
+        color: #252525;
+        font-family: var(--font-sefer);
+        box-shadow: 0 10px 34px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.18);
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .pdf-capture .paper { box-shadow: none !important; }
+      .hidden-stage { position: absolute; left: -99999px; top: 0; pointer-events: none; }
+      .measurer { position: absolute; visibility: hidden; pointer-events: none; left: -9999px; top: 0; box-shadow: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- ============================ BUILDER ============================ -->
+      <section id="builder-view" aria-label="Build a new booklet">
+        <h1 class="display">Build a Chitas booklet</h1>
+        <p class="lede">
+          Choose the days and the daily-study sections. The text is taken from
+          Chabad.org's Daily Study and laid out as a booklet you can print.
+        </p>
+        <div class="preload-note" id="preload-note"></div>
+
+        <div class="card">
+          <div class="chips" role="group" aria-label="Date range" id="preset-chips">
+            <button type="button" class="chip" data-preset="day" aria-pressed="false">One day</button>
+            <button type="button" class="chip" data-preset="week" aria-pressed="false">One week</button>
+            <button type="button" class="chip" data-preset="today-shabbos" aria-pressed="true">From today until Shabbos</button>
+            <button type="button" class="chip" data-preset="custom" aria-pressed="false">Custom dates</button>
+          </div>
+
+          <div class="dates-bar">
+            <div class="grow">
+              <div class="cap">Dates</div>
+              <div class="val" id="range-label">—</div>
+            </div>
+            <button type="button" class="btn-ink" id="cal-toggle" aria-expanded="false">Select dates</button>
+          </div>
+
+          <div id="cal-wrap" hidden>
+            <div class="chips" role="group" aria-label="Calendar type" style="margin-top:16px">
+              <button type="button" class="chip accent" data-caltype="gregorian" aria-pressed="true">English calendar</button>
+              <button type="button" class="chip accent" data-caltype="hebrew" aria-pressed="false">Hebrew calendar</button>
+            </div>
+            <div class="cal" id="calendar" aria-label="Calendar"></div>
+            <p class="hint" id="cal-hint"></p>
+            <div id="custom-inputs" hidden style="margin-top:12px">
+              <label class="fmt" style="min-width:160px">
+                <span class="cap">From</span>
+                <input type="date" id="custom-from" aria-label="From date" />
+              </label>
+              <label class="fmt" style="min-width:160px">
+                <span class="cap">To</span>
+                <input type="date" id="custom-to" aria-label="To date" />
+              </label>
+            </div>
+            <button type="button" class="btn-line" id="cal-done" style="margin-top:12px">Done — hide calendar</button>
+          </div>
+
+          <p class="heb-line" id="heb-line" hidden></p>
+          <p class="parsha-line" id="parsha-line" hidden></p>
+
+          <fieldset class="sections">
+            <legend>Sections to include</legend>
+            <div class="sec-grid" id="sec-grid"></div>
+          </fieldset>
+
+          <div class="fmt-grid" id="fmt-grid">
+            <label class="fmt">
+              <span class="cap">Language</span>
+              <select id="opt-language" aria-label="Language">
+                <option value="both" selected>Hebrew + English</option>
+                <option value="hebrew">Hebrew only</option>
+                <option value="english">English only</option>
+              </select>
+            </label>
+            <label class="fmt" id="fmt-translation">
+              <span class="cap">Translation layout</span>
+              <select id="opt-translation" aria-label="Translation layout">
+                <option value="columns" selected>Side by side — Hebrew right</option>
+                <option value="stacked">Paragraph by paragraph</option>
+              </select>
+            </label>
+            <label class="fmt" id="fmt-hebrewlayout" hidden>
+              <span class="cap">Hebrew layout</span>
+              <select id="opt-hebrewlayout" aria-label="Hebrew layout">
+                <option value="full" selected>Full page — right to left</option>
+                <option value="columns">Two columns — right column first</option>
+              </select>
+            </label>
+            <label class="fmt">
+              <span class="cap">Spacing</span>
+              <select id="opt-density" aria-label="Spacing">
+                <option value="spacious" selected>Spacious — a page for each day</option>
+                <option value="compact">Compact — fill each page, fewer pages</option>
+              </select>
+            </label>
+            <label class="fmt">
+              <span class="cap">Layout</span>
+              <select id="opt-layout" aria-label="Layout">
+                <option value="booklet" selected>Booklet (fold)</option>
+                <option value="regular">Regular pages</option>
+              </select>
+            </label>
+            <label class="fmt">
+              <span class="cap">Paper size</span>
+              <select id="opt-pagesize" aria-label="Paper size">
+                <option value="letter" selected>Letter</option>
+                <option value="a4">A4</option>
+                <option value="half">Half-letter</option>
+              </select>
+            </label>
+            <label class="fmt">
+              <span class="cap">Font size</span>
+              <select id="opt-fontsize" aria-label="Font size">
+                <option value="small">Small</option>
+                <option value="medium" selected>Medium</option>
+                <option value="large">Large</option>
+              </select>
+            </label>
+          </div>
+
+          <p class="form-err" id="form-err" role="alert" hidden></p>
+          <div style="margin-top:20px">
+            <button type="button" class="btn-big" id="build-btn">Build booklet</button>
+          </div>
+          <p class="fine">
+            The booklet opens below as a preview; download it as a PDF to print.
+            Nothing is uploaded or saved — the booklet is made right here in your browser.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================ BOOKLET ============================ -->
+      <section id="booklet-view" aria-label="Your booklet" hidden>
+        <button type="button" class="back-link" id="back-btn">← Build another booklet</button>
+        <h1 class="display" id="bk-title">Chitas</h1>
+        <p class="heb-line" id="bk-heb" style="margin-top:4px" hidden></p>
+        <p class="parsha-line" id="bk-parsha" hidden></p>
+        <p class="hint" id="bk-sub" style="margin-top:4px"></p>
+        <div class="view-controls" id="view-controls" style="margin-top:16px"></div>
+        <p class="view-note" id="view-note" hidden></p>
+        <p class="view-note" id="pdf-progress" role="status" hidden></p>
+        <p class="view-err" id="pdf-error" role="alert" hidden></p>
+        <div class="pages" id="pages"></div>
+      </section>
+    </main>
+
+    <!-- Hidden stages: measurer + splitter scratch (in the page's own
+         typeface, so measured heights match the printed page), and the
+         true-size capture copy used to build the PDF. -->
+    <div id="measurer" class="paper measurer" aria-hidden="true"></div>
+    <div id="scratch" class="paper measurer" aria-hidden="true"></div>
+    <div id="capture" class="pdf-capture hidden-stage" aria-hidden="true"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.0/dist/index.js"></script>
+    <script src="assets/data.js"></script>
+    <script>
+      "use strict";
+      /* ================= data =================
+         window.CHITAS_DATA = {
+           generatedFor: "Nov 19–28, 2026",
+           days: { "2026-11-19": { hebrewDateEn, hebrewDateHe,
+                     sections: { chumash: {titleEn, titleHe, blocks, sourceUrl} | null, ... } },
+                   ... },
+           missing: { "2026-11-19": { tehillim: "note", ... }, ... }
+         } — every day/section in the window is either present with its full
+         Chabad.org text or listed in `missing` with the reason. */
+      var DATA = window.CHITAS_DATA || { days: {}, missing: {} };
+      var DATA_DATES = Object.keys(DATA.days).sort();
+      var RANGE_MIN = DATA_DATES[0] || "2026-11-19";
+      var RANGE_MAX = DATA_DATES[DATA_DATES.length - 1] || RANGE_MIN;
+
+      /* ================= lib (mirrors the private builder) ================= */
+      var SECTION_KEYS = ["chumash", "tehillim", "tanya", "hayom_yom", "daily_wisdom",
+        "sefer_hamitzvos", "rambam_1", "rambam_3", "shnei_mikra"];
+      var SECTION_META = {
+        chumash: { en: "Chumash", he: "חומש", blurb: "The day's aliyah with Rashi" },
+        tehillim: { en: "Tehillim", he: "תהילים", blurb: "The day's psalms" },
+        tanya: { en: "Tanya", he: "תניא", blurb: "The day's Tanya portion" },
+        hayom_yom: { en: "Hayom Yom", he: "היום יום", blurb: "The day's entry" },
+        daily_wisdom: { en: "Daily Insight", he: "חכמה יומית", blurb: "Daily Wisdom — a teaching of the Rebbe on the day's portion" },
+        sefer_hamitzvos: { en: "Sefer Hamitzvos", he: "ספר המצוות", blurb: "The daily mitzvah" },
+        rambam_1: { en: "Rambam · 1 chapter", he: "רמב״ם", blurb: "One chapter a day" },
+        rambam_3: { en: "Rambam · 3 chapters", he: "רמב״ם ג׳ פרקים", blurb: "Three chapters a day" },
+        shnei_mikra: { en: "Shnei Mikra", he: "שניים מקרא", blurb: "The week's full Chumash portion" }
+      };
+      var FONT_PX = { small: 13.5, medium: 15.5, large: 18 };
+      var MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+      function parseIso(iso) { var p = iso.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+      function toIso(d) {
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function todayIso() { return toIso(new Date()); }
+      function addDays(iso, n) { var d = parseIso(iso); d.setDate(d.getDate() + n); return toIso(d); }
+      function sundayOf(iso) { var d = parseIso(iso); d.setDate(d.getDate() - d.getDay()); return toIso(d); }
+      function saturdayOf(iso) { return addDays(sundayOf(iso), 6); }
+      function clampRange(from, to) {
+        if (from < RANGE_MIN) from = RANGE_MIN;
+        if (to > RANGE_MAX) to = RANGE_MAX;
+        if (from > RANGE_MAX) from = RANGE_MAX;
+        if (to < RANGE_MIN) to = RANGE_MIN;
+        if (to < from) to = from;
+        return { from: from, to: to };
+      }
+      function eachDate(from, to) {
+        var out = [], cur = from;
+        while (cur <= to && out.length < 400) { out.push(cur); cur = addDays(cur, 1); }
+        return out;
+      }
+      function prettyDate(iso) { var d = parseIso(iso); return WEEKDAYS[d.getDay()] + ", " + MONTHS_LONG[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
+      function prettyShort(iso) { var d = parseIso(iso); return MONTHS_SHORT[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
+      function rangeLabel(from, to) {
+        if (from === to) return prettyShort(from);
+        var a = parseIso(from), b = parseIso(to);
+        if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth())
+          return MONTHS_SHORT[a.getMonth()] + " " + a.getDate() + "–" + b.getDate() + ", " + a.getFullYear();
+        return prettyShort(from) + " – " + prettyShort(to);
+      }
+      function pageDims(layout, pageSize) {
+        if (layout === "booklet") {
+          if (pageSize === "a4") return { w: 561, h: 794, sheetW: 1123, sheetH: 794 };
+          return { w: 528, h: 816, sheetW: 1056, sheetH: 816 };
+        }
+        if (pageSize === "a4") return { w: 794, h: 1123, sheetW: 794, sheetH: 1123 };
+        if (pageSize === "half") return { w: 528, h: 816, sheetW: 528, sheetH: 816 };
+        return { w: 816, h: 1056, sheetW: 816, sheetH: 1056 };
+      }
+      function impose(pages) {
+        var padded = pages.slice();
+        while (padded.length % 4 !== 0) padded.push(null);
+        var n = padded.length, sheets = [];
+        for (var i = 0; i < n / 4; i++) {
+          sheets.push({ left: padded[n - 1 - 2 * i], right: padded[2 * i] });
+          sheets.push({ left: padded[2 * i + 1], right: padded[n - 2 - 2 * i] });
+        }
+        return sheets;
+      }
+      /* Hebrew calendar via Intl — used for the calendar picker only; the
+         Hebrew dates printed inside the booklet are Chabad.org's own. */
+      var hebFmtEn = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric", month: "long", year: "numeric" });
+      var hebFmtHe = new Intl.DateTimeFormat("he-u-ca-hebrew", { day: "numeric", month: "long", year: "numeric" });
+      function hebrewParts(iso) {
+        var d = parseIso(iso);
+        function pick(parts, type) { for (var i = 0; i < parts.length; i++) if (parts[i].type === type) return parts[i].value; return ""; }
+        var en = hebFmtEn.formatToParts(d), he = hebFmtHe.formatToParts(d);
+        return { day: Number(pick(en, "day")) || 1, monthEn: pick(en, "month"), monthHe: pick(he, "month"), year: Number(pick(en, "year")) || 0 };
+      }
+      function hebrewNumeral(n) {
+        if (!Number.isInteger(n) || n < 1 || n > 999) return String(n);
+        var ones = ["", "א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"];
+        var tens = ["", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ"];
+        var hundreds = ["", "ק", "ר", "ש", "ת"];
+        var rest = n, letters = "";
+        while (rest >= 400) { letters += "ת"; rest -= 400; }
+        letters += hundreds[Math.floor(rest / 100)] || ""; rest %= 100;
+        if (rest === 15) letters += "טו";
+        else if (rest === 16) letters += "טז";
+        else { letters += tens[Math.floor(rest / 10)] || ""; letters += ones[rest % 10] || ""; }
+        if (letters.length <= 1) return letters + "׳";
+        return letters.slice(0, -1) + "״" + letters.slice(-1);
+      }
+      function hebrewShortHe(iso) { var p = hebrewParts(iso); return hebrewNumeral(p.day) + " " + p.monthHe; }
+      function hebrewFullEn(iso) { var p = hebrewParts(iso); return p.day + " " + p.monthEn + " " + p.year; }
+      function hebrewMonthStart(iso) { return addDays(iso, -(hebrewParts(iso).day - 1)); }
+      function hebrewMonthEnd(iso) {
+        var cur = hebrewMonthStart(iso);
+        for (var i = 0; i < 35; i++) { var nx = addDays(cur, 1); if (hebrewParts(nx).day === 1) return cur; cur = nx; }
+        return cur;
+      }
+      function hebrewMonthShift(iso, dir) {
+        return dir === 1 ? addDays(hebrewMonthEnd(iso), 1) : addDays(hebrewMonthStart(iso), -1);
+      }
+      var HEB_LETTER_VALUES = { "א": 1, "ב": 2, "ג": 3, "ד": 4, "ה": 5, "ו": 6, "ז": 7, "ח": 8, "ט": 9, "י": 10, "כ": 20, "ך": 20, "ל": 30, "מ": 40, "ם": 40, "נ": 50, "ן": 50, "ס": 60, "ע": 70, "פ": 80, "ף": 80, "צ": 90, "ץ": 90, "ק": 100, "ר": 200, "ש": 300, "ת": 400 };
+      function hebrewLettersToNumber(s) {
+        var total = 0, any = false;
+        for (var i = 0; i < s.length; i++) { var v = HEB_LETTER_VALUES[s[i]]; if (v != null) { total += v; any = true; } }
+        return any ? total : null;
+      }
+      function halachaNumber(label) {
+        if (!label) return null;
+        var raw = String(label).trim();
+        if (!raw) return null;
+        var pair = raw.match(/(\d+)\s*[:.]\s*(\d+)/);
+        if (pair && pair[2]) return parseInt(pair[2], 10);
+        var worded = raw.match(/(?:הלכה|halacha)\s*[:\-]?\s*(\d+|[\u05d0-\u05ea]+)/i);
+        if (worded && worded[1]) return /^\d+$/.test(worded[1]) ? parseInt(worded[1], 10) : hebrewLettersToNumber(worded[1]);
+        if (/^\d+$/.test(raw)) return parseInt(raw, 10);
+        if (/^[\u05d0-\u05ea׳״'".,\s]+$/.test(raw)) return hebrewLettersToNumber(raw);
+        var runs = raw.match(/\d+/g);
+        if (runs && runs.length === 1) return parseInt(runs[0], 10);
+        return null;
+      }
+      function halachaMarkerHe(label) { var n = halachaNumber(label); return n != null ? "הלכה " + hebrewNumeral(n) : (label || ""); }
+      function halachaMarkerEn(label) { var n = halachaNumber(label); return n != null ? "Halacha " + n : (label || ""); }
+      function extractParsha(titleEn, titleHe) {
+        var en = "", he = "";
+        var m = (titleEn || "").match(/Parsh(?:at|a)\s+([^,(\u05d0-\u05ea]+)/i);
+        if (m && m[1]) en = m[1].trim();
+        var mh = (titleHe || "").match(/פרשת\s+([^\s,()]+(?:\s+[^\s,()]+)?)/);
+        if (mh && mh[1]) he = mh[1].trim();
+        return { en: en, he: he };
+      }
+      function chabadUrl(section, iso) {
+        var d = parseIso(iso), t = (d.getMonth() + 1) + "/" + d.getDate() + "/" + d.getFullYear();
+        var base = "https://www.chabad.org/dailystudy";
+        switch (section) {
+          case "chumash": return base + "/torahreading.asp?tdate=" + t;
+          case "tehillim": return base + "/tehillim.asp?tdate=" + t;
+          case "tanya": return base + "/tanya.asp?tdate=" + t;
+          case "hayom_yom": return base + "/hayomyom.asp?tdate=" + t;
+          case "daily_wisdom": return base + "/default.asp?tdate=" + t;
+          case "sefer_hamitzvos": return base + "/seferHamitzvos.asp?tdate=" + t;
+          case "rambam_1": return base + "/rambam.asp?tdate=" + t + "&rambamChapters=1";
+          case "rambam_3": return base + "/rambam.asp?tdate=" + t + "&rambamChapters=3";
+          default: return base + "/default.asp?tdate=" + t;
+        }
+      }
+      function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      }
+    </script>
+    <script>
+      "use strict";
+      /* ================= builder ================= */
+      var $ = function (id) { return document.getElementById(id); };
+      var state = {
+        preset: "today-shabbos",
+        anchor: todayIso() < RANGE_MIN ? RANGE_MIN : (todayIso() > RANGE_MAX ? RANGE_MAX : todayIso()),
+        customFrom: RANGE_MIN,
+        customTo: RANGE_MAX,
+        customPending: false,
+        calendarType: "gregorian",
+        calendarOpen: false,
+        calView: RANGE_MIN,
+        sections: ["chumash", "tehillim", "tanya", "hayom_yom"],
+        language: "both",
+        translationLayout: "columns",
+        hebrewLayout: "full",
+        density: "spacious",
+        layout: "booklet",
+        pageSize: "letter",
+        fontSize: "medium"
+      };
+      if (todayIso() >= RANGE_MIN && todayIso() <= RANGE_MAX) {
+        state.anchor = todayIso();
+        state.calView = todayIso();
+      }
+      /* "One week" always means a full Sunday–Shabbos week: when the
+         anchor's own week falls partly outside the loaded days, the
+         nearest full week inside the window is used instead, so the
+         preset never silently delivers fewer than seven days. */
+      function weekRange(anchor) {
+        var s = sundayOf(anchor);
+        if (s < RANGE_MIN) { s = sundayOf(RANGE_MIN); if (s < RANGE_MIN) s = addDays(s, 7); }
+        if (addDays(s, 6) > RANGE_MAX) { s = sundayOf(RANGE_MAX); if (addDays(s, 6) > RANGE_MAX) s = addDays(s, -7); }
+        return { from: s, to: addDays(s, 6) };
+      }
+      function currentRange() {
+        var r;
+        switch (state.preset) {
+          case "day": r = { from: state.anchor, to: state.anchor }; break;
+          case "week": r = weekRange(state.anchor); break;
+          case "today-shabbos": { var t = todayIso(); r = { from: t, to: saturdayOf(t) }; break; }
+          default: r = { from: state.customFrom, to: state.customTo };
+        }
+        return clampRange(r.from, r.to);
+      }
+      function missingInRange(section, range) {
+        /* Days in range where this section has no text. Shnei Mikra is a
+           weekly item keyed to the week's Sunday. */
+        var days = eachDate(range.from, range.to), bad = [];
+        if (section === "shnei_mikra") {
+          var sundays = {};
+          days.forEach(function (d) { sundays[sundayOf(d)] = true; });
+          Object.keys(sundays).forEach(function (sun) {
+            var row = (DATA.days[sun] || {}).sections;
+            var has = (row && row.shnei_mikra) || (DATA.shnei && DATA.shnei[sun]);
+            if (!has) bad.push(sun);
+          });
+          return bad;
+        }
+        days.forEach(function (d) {
+          var row = (DATA.days[d] || {}).sections;
+          if (!row || !row[section]) bad.push(d);
+        });
+        return bad;
+      }
+      function renderSections() {
+        var grid = $("sec-grid");
+        grid.innerHTML = "";
+        var range = currentRange();
+        SECTION_KEYS.forEach(function (s) {
+          var meta = SECTION_META[s];
+          var on = state.sections.indexOf(s) >= 0;
+          var label = el("label", "sec-item" + (on ? " on" : ""));
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = on;
+          cb.setAttribute("aria-label", meta.en + " section");
+          cb.addEventListener("change", function () {
+            if (cb.checked) { if (state.sections.indexOf(s) < 0) state.sections.push(s); }
+            else state.sections = state.sections.filter(function (x) { return x !== s; });
+            renderSections();
+          });
+          var body = el("span");
+          var nm = el("span", "nm", meta.en + " ");
+          var he = el("span", "he", meta.he); he.setAttribute("dir", "rtl");
+          nm.appendChild(he);
+          body.appendChild(nm);
+          body.appendChild(el("span", "bl", meta.blurb));
+          var bad = missingInRange(s, range);
+          if (bad.length > 0) {
+            body.appendChild(el("span", "gap-note",
+              "Not loaded for " + bad.length + (bad.length === 1 ? " day" : " days") +
+              " in this range — the booklet will mark the gap."));
+          }
+          label.appendChild(cb);
+          label.appendChild(body);
+          grid.appendChild(label);
+        });
+      }
+      function renderHebLine() {
+        var range = currentRange();
+        var days = eachDate(range.from, range.to);
+        var firstHe = "", firstEn = "", lastHe = "", lastEn = "";
+        days.forEach(function (d) {
+          var day = DATA.days[d];
+          if (!day) return;
+          if (!firstHe && day.hebrewDateHe) { firstHe = day.hebrewDateHe; firstEn = day.hebrewDateEn; }
+          if (day.hebrewDateHe) { lastHe = day.hebrewDateHe; lastEn = day.hebrewDateEn; }
+        });
+        var line = $("heb-line");
+        if (firstHe) {
+          line.hidden = false;
+          line.innerHTML = "";
+          var heSpan = el("span", null, lastHe && lastHe !== firstHe ? firstHe + " – " + lastHe : firstHe);
+          heSpan.setAttribute("dir", "rtl");
+          line.appendChild(heSpan);
+          var tr = lastEn && lastEn !== firstEn ? firstEn + " – " + lastEn : firstEn;
+          if (tr && tr !== firstHe) {
+            var trSpan = el("span", "tr", " · " + tr);
+            trSpan.setAttribute("dir", "ltr");
+            line.appendChild(trSpan);
+          }
+        } else line.hidden = true;
+        /* Parsha of the week, from the week's Chumash titles as Chabad.org
+           printed them. */
+        var par = { en: "", he: "" };
+        for (var i = 0; i < days.length && !par.en && !par.he; i++) {
+          var day2 = DATA.days[days[i]];
+          if (!day2) continue;
+          var ch = day2.sections && day2.sections.chumash;
+          if (ch) par = extractParsha(ch.titleEn, ch.titleHe);
+        }
+        var pl = $("parsha-line");
+        if (par.en || par.he) {
+          pl.hidden = false;
+          pl.innerHTML = "";
+          pl.appendChild(el("span", "cap", "Parsha of the week: "));
+          if (par.en) pl.appendChild(el("span", null, "Parshat " + par.en));
+          if (par.he) {
+            if (par.en) pl.appendChild(document.createTextNode(" · "));
+            var hs = el("span", null, "פרשת " + par.he);
+            hs.setAttribute("dir", "rtl");
+            pl.appendChild(hs);
+          }
+        } else pl.hidden = true;
+      }
+      function renderRange() {
+        var r = currentRange();
+        $("range-label").textContent = rangeLabel(r.from, r.to);
+        renderHebLine();
+        renderSections();
+        if (state.calendarOpen) renderCalendar();
+      }
+      /* ---------------- calendar ---------------- */
+      var WEEKDAY_HEADS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Shabbos"];
+      function renderCalendar() {
+        var wrap = $("calendar");
+        wrap.innerHTML = "";
+        var isHeb = state.calendarType === "hebrew";
+        var monthStart = isHeb
+          ? hebrewMonthStart(state.calView)
+          : toIso(new Date(parseIso(state.calView).getFullYear(), parseIso(state.calView).getMonth(), 1));
+        var gridStart = sundayOf(monthStart);
+        var viewHeb = hebrewParts(monthStart);
+        var title = isHeb
+          ? viewHeb.monthEn + " " + viewHeb.year
+          : new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(parseIso(monthStart));
+        var subtitle = isHeb
+          ? prettyShort(monthStart) + " – " + prettyShort(hebrewMonthEnd(state.calView))
+          : hebrewFullEn(monthStart) + " – " + hebrewFullEn(toIso(new Date(parseIso(monthStart).getFullYear(), parseIso(monthStart).getMonth() + 1, 0)));
+        var head = el("div", "cal-head");
+        var prev = el("button", "cal-nav", "← Prev");
+        prev.type = "button"; prev.setAttribute("aria-label", "Previous month");
+        prev.addEventListener("click", function () { navigate(-1); });
+        var next = el("button", "cal-nav", "Next →");
+        next.type = "button"; next.setAttribute("aria-label", "Next month");
+        next.addEventListener("click", function () { navigate(1); });
+        var tc = el("div", "cal-title");
+        var tt = el("div", "t", title + " ");
+        if (isHeb) { var hs = el("span", null, viewHeb.monthHe + " " + viewHeb.year); hs.setAttribute("dir", "rtl"); hs.style.color = "var(--dim)"; tt.appendChild(hs); }
+        tc.appendChild(tt);
+        tc.appendChild(el("div", "s", subtitle));
+        head.appendChild(prev); head.appendChild(tc); head.appendChild(next);
+        wrap.appendChild(head);
+        var wk = el("div", "cal-week");
+        WEEKDAY_HEADS.forEach(function (w) { wk.appendChild(el("div", null, w)); });
+        wrap.appendChild(wk);
+        var grid = el("div", "cal-grid");
+        var range = currentRange();
+        var today = todayIso();
+        for (var i = 0; i < 42; i++) {
+          (function (iso) {
+            var d = parseIso(iso), heb = hebrewParts(iso);
+            var inMonth = isHeb
+              ? (heb.monthEn === viewHeb.monthEn && heb.year === viewHeb.year)
+              : (d.getMonth() === parseIso(monthStart).getMonth() && d.getFullYear() === parseIso(monthStart).getFullYear());
+            var inData = iso >= RANGE_MIN && iso <= RANGE_MAX;
+            var selected = iso >= range.from && iso <= range.to;
+            var isEdge = iso === range.from || iso === range.to;
+            var b = el("button", "cal-day" + (inMonth ? "" : " out") + (selected ? " sel" : "") + (isEdge ? " edge" : "") + (iso === today && inData ? " today" : ""));
+            b.type = "button";
+            b.disabled = !inData;
+            b.setAttribute("aria-label", prettyDate(iso) + " — " + hebrewFullEn(iso));
+            b.setAttribute("aria-pressed", selected ? "true" : "false");
+            if (isHeb) {
+              var s1 = el("span", "d1", hebrewNumeral(heb.day)); s1.setAttribute("dir", "rtl");
+              b.appendChild(s1);
+              b.appendChild(el("span", "d2", MONTHS_SHORT[d.getMonth()] + " " + d.getDate()));
+            } else {
+              b.appendChild(el("span", "d1", String(d.getDate())));
+              var s2 = el("span", "d2", hebrewShortHe(iso)); s2.setAttribute("dir", "rtl");
+              b.appendChild(s2);
+            }
+            b.addEventListener("click", function () { pickDay(iso); });
+            grid.appendChild(b);
+          })(addDays(gridStart, i));
+        }
+        wrap.appendChild(grid);
+        var hints = {
+          day: "Tap a day on the calendar to choose it.",
+          week: "Tap any day on the calendar to choose its week (Sunday to Shabbos).",
+          "today-shabbos": "From today until Shabbos — tap a day to switch to a custom range instead.",
+          custom: state.customPending ? "Now tap the last day of the range." : "Tap a day on the calendar to start a range, then tap its last day."
+        };
+        $("cal-hint").textContent = hints[state.preset] || "";
+        $("custom-inputs").hidden = state.preset !== "custom";
+        if (state.preset === "custom") {
+          $("custom-from").value = state.customFrom;
+          $("custom-to").value = state.customTo;
+          $("custom-from").min = RANGE_MIN; $("custom-from").max = RANGE_MAX;
+          $("custom-to").min = RANGE_MIN; $("custom-to").max = RANGE_MAX;
+        }
+      }
+      function navigate(dir) {
+        if (state.calendarType === "hebrew") state.calView = hebrewMonthShift(state.calView, dir);
+        else {
+          var v = parseIso(state.calView);
+          state.calView = toIso(new Date(v.getFullYear(), v.getMonth() + dir, 1));
+        }
+        renderCalendar();
+      }
+      function pickDay(date) {
+        if (state.calendarType === "hebrew") {
+          var a = hebrewParts(date), v = hebrewParts(state.calView);
+          if (a.monthEn !== v.monthEn || a.year !== v.year) state.calView = date;
+        } else {
+          var a2 = parseIso(date), v2 = parseIso(state.calView);
+          if (a2.getMonth() !== v2.getMonth() || a2.getFullYear() !== v2.getFullYear()) state.calView = date;
+        }
+        switch (state.preset) {
+          case "day": case "week": state.anchor = date; break;
+          case "today-shabbos":
+            state.preset = "custom";
+            syncPresetChips();
+            state.customFrom = date; state.customTo = date; state.customPending = true;
+            break;
+          case "custom":
+            if (!state.customPending) { state.customFrom = date; state.customTo = date; state.customPending = true; }
+            else if (date < state.customFrom) { state.customTo = state.customFrom; state.customFrom = date; state.customPending = false; }
+            else { state.customTo = date; state.customPending = false; }
+            break;
+        }
+        renderRange();
+      }
+      function syncPresetChips() {
+        var chips = $("preset-chips").querySelectorAll("button");
+        chips.forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-preset") === state.preset ? "true" : "false"); });
+      }
+      function choosePreset(p) {
+        state.preset = p;
+        syncPresetChips();
+        state.calendarOpen = p !== "today-shabbos";
+        $("cal-wrap").hidden = !state.calendarOpen;
+        $("cal-toggle").textContent = state.calendarOpen ? "Done" : "Select dates";
+        $("cal-toggle").setAttribute("aria-expanded", state.calendarOpen ? "true" : "false");
+        if (p === "today-shabbos") state.calView = (todayIso() >= RANGE_MIN && todayIso() <= RANGE_MAX) ? todayIso() : RANGE_MIN;
+        else if (p === "custom") {
+          var r = currentRangeRaw();
+          state.customFrom = r.from; state.customTo = r.to; state.customPending = false; state.calView = r.from;
+        } else state.calView = state.anchor;
+        renderRange();
+      }
+      function currentRangeRaw() {
+        switch (state.preset) {
+          case "day": return { from: state.anchor, to: state.anchor };
+          case "week": return weekRange(state.anchor);
+          case "today-shabbos": { var t = todayIso(); return { from: t, to: saturdayOf(t) }; }
+          default: return { from: state.customFrom, to: state.customTo };
+        }
+      }
+      /* ---------------- builder wiring ---------------- */
+      function initBuilder() {
+        var note = $("preload-note");
+        var first = DATA.days[RANGE_MIN], last = DATA.days[RANGE_MAX];
+        note.innerHTML = "";
+        note.appendChild(el("b", null, "Public edition: "));
+        note.appendChild(document.createTextNode("the days " + rangeLabel(RANGE_MIN, RANGE_MAX)));
+        if (first && last && first.hebrewDateHe && last.hebrewDateHe) {
+          note.appendChild(document.createTextNode(" ("));
+          var hSpan = el("span", null, first.hebrewDateHe + " – " + last.hebrewDateHe);
+          hSpan.setAttribute("dir", "rtl");
+          note.appendChild(hSpan);
+          note.appendChild(document.createTextNode(")"));
+        }
+        note.appendChild(document.createTextNode(
+          " are loaded in this page, with their daily-study text fetched from Chabad.org. " +
+          "A handful of sections could not be fetched when this edition was prepared — " +
+          "wherever one is missing, the booklet marks the gap and links to that day's page on Chabad.org. " +
+          "Pick any of the loaded days below — the booklet is built on the spot and downloaded as a PDF."));
+        $("preset-chips").querySelectorAll("button").forEach(function (c) {
+          c.addEventListener("click", function () { choosePreset(c.getAttribute("data-preset")); });
+        });
+        document.querySelectorAll("[data-caltype]").forEach(function (c) {
+          c.addEventListener("click", function () {
+            state.calendarType = c.getAttribute("data-caltype");
+            document.querySelectorAll("[data-caltype]").forEach(function (x) {
+              x.setAttribute("aria-pressed", x === c ? "true" : "false");
+            });
+            renderCalendar();
+          });
+        });
+        $("cal-toggle").addEventListener("click", function () {
+          state.calendarOpen = !state.calendarOpen;
+          $("cal-wrap").hidden = !state.calendarOpen;
+          $("cal-toggle").textContent = state.calendarOpen ? "Done" : "Select dates";
+          $("cal-toggle").setAttribute("aria-expanded", state.calendarOpen ? "true" : "false");
+          if (state.calendarOpen) renderCalendar();
+        });
+        $("cal-done").addEventListener("click", function () {
+          state.calendarOpen = false;
+          $("cal-wrap").hidden = true;
+          $("cal-toggle").textContent = "Select dates";
+          $("cal-toggle").setAttribute("aria-expanded", "false");
+        });
+        $("custom-from").addEventListener("change", function (e) { state.customFrom = e.target.value || state.customFrom; state.customPending = false; renderRange(); });
+        $("custom-to").addEventListener("change", function (e) { state.customTo = e.target.value || state.customTo; state.customPending = false; renderRange(); });
+        $("opt-language").addEventListener("change", function (e) {
+          state.language = e.target.value;
+          $("fmt-translation").hidden = state.language !== "both";
+          $("fmt-hebrewlayout").hidden = state.language !== "hebrew";
+        });
+        $("opt-translation").addEventListener("change", function (e) { state.translationLayout = e.target.value; });
+        $("opt-hebrewlayout").addEventListener("change", function (e) { state.hebrewLayout = e.target.value; });
+        $("opt-density").addEventListener("change", function (e) { state.density = e.target.value; });
+        $("opt-layout").addEventListener("change", function (e) { state.layout = e.target.value; });
+        $("opt-pagesize").addEventListener("change", function (e) { state.pageSize = e.target.value; });
+        $("opt-fontsize").addEventListener("change", function (e) { state.fontSize = e.target.value; });
+        $("build-btn").addEventListener("click", buildBooklet);
+        /* Default view mirrors the private builder: the week containing
+           today (clamped into the loaded window). */
+        renderRange();
+      }
+      function buildBooklet() {
+        var err = $("form-err");
+        if (state.sections.length === 0) {
+          err.textContent = "Choose at least one section to include.";
+          err.hidden = false;
+          return;
+        }
+        var range = currentRange();
+        if (range.to < range.from) {
+          err.textContent = "The end date is before the start date.";
+          err.hidden = false;
+          return;
+        }
+        err.hidden = true;
+        var sections = SECTION_KEYS.filter(function (s) { return state.sections.indexOf(s) >= 0; });
+        openBooklet({
+          from: range.from, to: range.to, sections: sections,
+          language: state.language, translationLayout: state.translationLayout,
+          hebrewLayout: state.hebrewLayout, density: state.density,
+          layout: state.layout, pageSize: state.pageSize, fontSize: state.fontSize
+        });
+      }
+    </script>
+    <script>
+      "use strict";
+      /* ================= booklet view =================
+         A faithful port of the private builder's BookletView: the same
+         cover, day headers, running headers, grayscale page furniture,
+         measure-and-pack pagination with word-boundary splitting (a page
+         is never left half blank), two-column Hebrew mode, folded-booklet
+         imposition, and PDF capture. */
+      var PAD_SPACIOUS = { x: 44, top: 60, bottom: 52 };
+      var PAD_COMPACT = { x: 36, top: 52, bottom: 38 };
+      var bk = null;         // current booklet config
+      var bkDays = [];       // assembled days
+      var view = { items: [], pages: [] };
+      var flowCache = [];
+
+      function blockMetrics(fontPx, density) {
+        var compact = density === "compact";
+        return {
+          gapAfter: fontPx * (compact ? 0.3 : 0.55),
+          heLine: compact ? 1.5 : 1.62,
+          enLine: compact ? 1.42 : 1.5,
+          colGap: fontPx * (compact ? 0.9 : 1.1)
+        };
+      }
+      function assembleDays(cfg) {
+        var dates = eachDate(cfg.from, cfg.to);
+        var daily = cfg.sections.filter(function (s) { return s !== "shnei_mikra"; });
+        var hasShnei = cfg.sections.indexOf("shnei_mikra") >= 0;
+        return dates.map(function (date) {
+          var src = DATA.days[date] || { hebrewDateEn: "", hebrewDateHe: "", sections: {} };
+          var show = daily.slice();
+          if (hasShnei && sundayOf(date) === date) show.push("shnei_mikra");
+          if (hasShnei && date === cfg.from && sundayOf(date) !== date && dates.indexOf(sundayOf(date)) < 0)
+            show.push("shnei_mikra");
+          var items = show.map(function (section) {
+            var keyDate = section === "shnei_mikra" ? sundayOf(date) : date;
+            var row = (DATA.days[keyDate] || {}).sections;
+            var sec = row ? row[section] : null;
+            if (!sec && section === "shnei_mikra" && DATA.shnei) sec = DATA.shnei[keyDate] || null;
+            if (sec) {
+              return { section: section, state: "ok", titleEn: sec.titleEn, titleHe: sec.titleHe,
+                       blocks: sec.blocks, sourceUrl: sec.sourceUrl || chabadUrl(section, keyDate), note: "" };
+            }
+            var miss = ((DATA.missing || {})[keyDate] || {})[section];
+            return { section: section, state: "missing", titleEn: "", titleHe: "", blocks: [],
+                     sourceUrl: chabadUrl(section, keyDate),
+                     note: miss != null ? String(miss) : "" };
+          });
+          items.sort(function (a, b) { return SECTION_KEYS.indexOf(a.section) - SECTION_KEYS.indexOf(b.section); });
+          return { date: date, hebrewDateEn: src.hebrewDateEn || "", hebrewDateHe: src.hebrewDateHe || "", items: items };
+        });
+      }
+      function buildFlow(days) {
+        var items = [{ type: "cover" }];
+        days.forEach(function (day) {
+          items.push({ type: "dayhead", day: day });
+          day.items.forEach(function (item) {
+            items.push({ type: "sechead", item: item, day: day });
+            if (item.state === "ok") {
+              item.blocks.forEach(function (block) {
+                items.push({ type: "block", block: block, day: day, section: item.section });
+              });
+            } else {
+              items.push({ type: "missing", item: item, day: day });
+            }
+          });
+        });
+        return items;
+      }
+      function coverNode(fontPx) {
+        var days = bkDays;
+        var firstHeb = "", lastHeb = "";
+        days.forEach(function (d) {
+          if (!firstHeb && d.hebrewDateHe) firstHeb = d.hebrewDateHe;
+          if (d.hebrewDateHe) lastHeb = d.hebrewDateHe;
+        });
+        var parshaList = [];
+        days.forEach(function (day) {
+          day.items.forEach(function (item) {
+            if (item.section === "chumash" || item.section === "shnei_mikra") {
+              var p = extractParsha(item.titleEn, item.titleHe);
+              if ((p.en || p.he) && !parshaList.some(function (x) { return x.en === p.en && x.he === p.he; }))
+                parshaList.push(p);
+            }
+          });
+        });
+        var outer = el("div");
+        outer.style.cssText = "height:100%;border:2px solid #818181;padding:7px";
+        var inner = el("div");
+        inner.style.cssText = "height:100%;border:1px solid #818181;position:relative;display:flex";
+        [["top:7px;left:9px"], ["top:7px;right:9px"], ["bottom:7px;left:9px"], ["bottom:7px;right:9px"]].forEach(function (pos) {
+          var c = el("span", null, "◆");
+          c.style.cssText = "position:absolute;color:#818181;font-size:13px;line-height:1;" + pos[0];
+          inner.appendChild(c);
+        });
+        var body = el("div");
+        body.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex:1;padding:10px 14px";
+        var heb = el("div", null, "חת״ת");
+        heb.setAttribute("dir", "rtl");
+        heb.style.cssText = "font-size:" + fontPx * 2.2 + "px;color:#222222";
+        body.appendChild(heb);
+        var rule1 = el("div"); rule1.style.cssText = "width:62%;border-top:2px solid #818181;margin:18px 0";
+        body.appendChild(rule1);
+        var h1 = el("h1", null, "Chitas");
+        h1.style.cssText = "font-family:var(--font-display);font-weight:400;font-size:" + fontPx * 1.7 + "px;margin:6px 0;color:#222222;letter-spacing:0.03em";
+        body.appendChild(h1);
+        if (firstHeb) {
+          var hd = el("div", null, lastHeb && lastHeb !== firstHeb ? firstHeb + " – " + lastHeb : firstHeb);
+          hd.setAttribute("dir", "rtl");
+          hd.style.cssText = "font-size:" + fontPx * 1.15 + "px;color:#222222";
+          body.appendChild(hd);
+        }
+        parshaList.forEach(function (p) {
+          var pd = el("div");
+          pd.style.cssText = "margin-top:10px;font-size:" + fontPx * 1.1 + "px;color:#222222";
+          if (p.en) pd.appendChild(document.createTextNode("Parshat " + p.en));
+          if (p.en && p.he) pd.appendChild(document.createTextNode(" · "));
+          if (p.he) { var s = el("span", null, "פרשת " + p.he); s.setAttribute("dir", "rtl"); pd.appendChild(s); }
+          body.appendChild(pd);
+        });
+        var rule2 = el("div"); rule2.style.cssText = "width:62%;border-top:2px solid #818181;margin:18px 0";
+        body.appendChild(rule2);
+        var secs = el("div");
+        secs.style.cssText = "font-size:" + fontPx * 0.95 + "px;color:#505050;line-height:1.9";
+        bk.sections.forEach(function (s) {
+          var line = el("div", null, SECTION_META[s].en + " · ");
+          var hs = el("span", null, SECTION_META[s].he); hs.setAttribute("dir", "rtl");
+          line.appendChild(hs);
+          secs.appendChild(line);
+        });
+        body.appendChild(secs);
+        var foot = el("div", null, "Daily study texts from Chabad.org");
+        foot.style.cssText = "margin-top:26px;font-size:" + fontPx * 0.8 + "px;color:#959595";
+        body.appendChild(foot);
+        inner.appendChild(body);
+        outer.appendChild(inner);
+        return outer;
+      }
+      function flowItemNode(item, fontPx, density) {
+        var compact = density === "compact";
+        var m = blockMetrics(fontPx, density);
+        if (item.type === "dayhead") {
+          var day = item.day;
+          var wrap = el("div");
+          wrap.style.cssText = "border-top:2px solid #818181;border-bottom:2px solid #818181;padding:3px 0;margin:" + (compact ? "8px 0 10px" : "2px 0 18px");
+          var din = el("div");
+          din.style.cssText = "border-top:1px solid #818181;border-bottom:1px solid #818181;padding:" + (compact ? "6px 8px 8px" : "12px 8px 14px") + ";text-align:center";
+          var hebHe = day.hebrewDateHe, hebEn = day.hebrewDateEn;
+          var weekday = prettyDate(day.date).split(",")[0];
+          if (hebHe || hebEn) {
+            var big = el("div", null, hebHe || hebEn);
+            big.setAttribute("dir", "rtl");
+            big.style.cssText = "font-size:" + fontPx * (compact ? 1.5 : 1.9) + "px;line-height:1.25;color:#222222;font-weight:700";
+            din.appendChild(big);
+            var englishLine = [weekday, (hebHe && hebEn && hebEn !== hebHe) ? hebEn : ""].filter(Boolean).join(" · ");
+            if (englishLine) {
+              var sm = el("div", null, englishLine);
+              sm.setAttribute("dir", "ltr");
+              sm.style.cssText = "margin-top:4px;font-size:" + fontPx * 0.62 + "px;letter-spacing:0.04em;color:#7d7d7d";
+              din.appendChild(sm);
+            }
+          } else {
+            var gd = el("div", null, prettyDate(day.date));
+            gd.style.cssText = "font-size:" + fontPx * 1.5 + "px;color:#222222;font-weight:700";
+            din.appendChild(gd);
+          }
+          wrap.appendChild(din);
+          return wrap;
+        }
+        if (item.type === "sechead") {
+          var meta = SECTION_META[item.item.section];
+          var wrap2 = el("div");
+          wrap2.style.cssText = "margin:" + (compact ? "12px 0 6px" : "18px 0 8px");
+          var name = el("div");
+          name.style.cssText = "font-family:var(--font-display);font-size:" + fontPx * 1.05 + "px;color:#222222;letter-spacing:0.05em";
+          if (bk.language === "hebrew") {
+            name.appendChild(document.createTextNode(meta.he + " "));
+            var en2 = el("span", null, meta.en);
+            en2.style.cssText = "font-size:" + fontPx * 0.8 + "px;color:#656565";
+            name.appendChild(en2);
+          } else {
+            name.appendChild(document.createTextNode(meta.en + " "));
+            var he2 = el("span", null, meta.he);
+            he2.setAttribute("dir", "rtl");
+            he2.style.cssText = "font-size:" + fontPx * 0.9 + "px;color:#656565";
+            name.appendChild(he2);
+          }
+          wrap2.appendChild(name);
+          var title = bk.language === "hebrew" ? (item.item.titleHe || item.item.titleEn) : (item.item.titleEn || item.item.titleHe);
+          if (title) {
+            var t = el("div", null, title);
+            t.setAttribute("dir", "auto");
+            t.style.cssText = "font-size:" + fontPx * 0.85 + "px;color:#505050;font-style:italic";
+            wrap2.appendChild(t);
+          }
+          var rule = el("div");
+          rule.style.cssText = "border-top:1px solid #d1d1d1;margin-top:" + (compact ? 3 : 5) + "px";
+          wrap2.appendChild(rule);
+          return wrap2;
+        }
+        if (item.type === "missing") {
+          var box = el("div", null,
+            "This section could not be retrieved from Chabad.org for this day" +
+            (item.item.note ? " — " + item.item.note : "") + ". Source: " + item.item.sourceUrl);
+          box.style.cssText = "border:1px dashed #9b9b9b;color:#656565;padding:" + (compact ? "8px 12px" : "12px 14px") +
+            ";font-size:" + fontPx * 0.85 + "px;margin:" + (compact ? "6px 0" : "10px 0");
+          return box;
+        }
+        /* block */
+        return blockNode(item.block, item.section, fontPx, density);
+      }
+      function labelsFor(block, section, showHe) {
+        var isRambam = section === "rambam_1" || section === "rambam_3";
+        return {
+          heLabel: isRambam ? halachaMarkerHe(block.label) : (block.label || ""),
+          enLabel: isRambam ? halachaMarkerEn(block.label) : (!showHe ? (block.label || "") : "")
+        };
+      }
+      function makePara(text, label, dir, size, line, color) {
+        var p = el("p");
+        p.setAttribute("dir", dir);
+        p.style.cssText = "margin:0;font-size:" + size + "px;line-height:" + line + ";text-align:justify" + (color ? ";color:" + color : "");
+        if (label) {
+          var s = el("span", null, label + " ");
+          s.style.cssText = "color:#818181;font-weight:700";
+          p.appendChild(s);
+        }
+        p.appendChild(document.createTextNode(text));
+        return p;
+      }
+      function blockNode(block, section, fontPx, density) {
+        var m = blockMetrics(fontPx, density);
+        var showHe = bk.language !== "english" && (block.he || "").trim() !== "";
+        var showEn = bk.language !== "hebrew" && (block.en || "").trim() !== "";
+        if (block.kind === "heading") {
+          var hw = el("div");
+          hw.style.cssText = "margin-bottom:" + m.gapAfter + "px";
+          if (showHe) {
+            var hh = el("div", null, block.he);
+            hh.setAttribute("dir", "rtl");
+            hh.style.cssText = "font-weight:700;font-size:" + fontPx * 1.02 + "px;color:#222222";
+            hw.appendChild(hh);
+          }
+          if (showEn) {
+            var eh = el("div", null, block.en);
+            eh.setAttribute("dir", "ltr");
+            eh.style.cssText = "font-weight:700;font-size:" + fontPx * 0.9 + "px;color:#222222";
+            hw.appendChild(eh);
+          }
+          return hw;
+        }
+        var labels = labelsFor(block, section, showHe);
+        var hePara = showHe ? makePara(block.he, labels.heLabel, "rtl", fontPx, m.heLine, null) : null;
+        var enPara = showEn ? makePara(block.en, labels.enLabel, "ltr", fontPx * 0.92, m.enLine, "#343434") : null;
+        if (bk.translationLayout === "columns" && showHe && showEn) {
+          var flex = el("div");
+          flex.style.cssText = "display:flex;flex-direction:row;gap:" + m.colGap + "px;align-items:flex-start;margin-bottom:" + m.gapAfter + "px";
+          var enCell = el("div"); enCell.style.cssText = "flex:1 1 0;min-width:0;order:1";
+          enCell.appendChild(enPara);
+          var heCell = el("div"); heCell.style.cssText = "flex:1 1 0;min-width:0;order:2";
+          heCell.appendChild(hePara);
+          flex.appendChild(enCell); flex.appendChild(heCell);
+          return flex;
+        }
+        var wrap = el("div");
+        wrap.style.cssText = "margin-bottom:" + m.gapAfter + "px";
+        if (hePara) wrap.appendChild(hePara);
+        if (enPara) {
+          var ed = el("div");
+          ed.style.cssText = "margin-top:" + (showHe ? 2 : 0) + "px";
+          ed.appendChild(enPara);
+          wrap.appendChild(ed);
+        }
+        return wrap;
+      }
+      /* ---------------- pagination ---------------- */
+      function marginsFor(item, density, metrics) {
+        var compact = density === "compact";
+        switch (item.type) {
+          case "dayhead": return compact ? { mt: 8, mb: 10 } : { mt: 2, mb: 18 };
+          case "sechead": return compact ? { mt: 12, mb: 6 } : { mt: 18, mb: 8 };
+          case "missing": return compact ? { mt: 6, mb: 6 } : { mt: 10, mb: 10 };
+          case "block": return { mt: 0, mb: metrics.gapAfter };
+          default: return { mt: 0, mb: 0 };
+        }
+      }
+      function paginate() {
+        var fontPx = FONT_PX[bk.fontSize];
+        var dims = pageDims(bk.layout, bk.pageSize);
+        var pad = bk.density === "compact" ? PAD_COMPACT : PAD_SPACIOUS;
+        var contentW = dims.w - pad.x * 2;
+        var contentH = dims.h - pad.top - pad.bottom;
+        var twoCol = bk.language === "hebrew" && bk.hebrewLayout === "columns";
+        var metrics = blockMetrics(fontPx, bk.density);
+        var colW = (contentW - metrics.colGap) / 2;
+        var effW = twoCol ? colW : contentW;
+        var flow = flowCache;
+        /* measure every flow item at the effective width, in .paper type */
+        var measurer = $("measurer");
+        measurer.style.width = effW + "px";
+        measurer.innerHTML = "";
+        var heights = [];
+        flow.forEach(function (item) {
+          var node;
+          if (item.type === "cover") { node = el("div"); node.style.height = contentH + "px"; }
+          else node = flowItemNode(item, fontPx, bk.density);
+          measurer.appendChild(node);
+          heights.push(node.offsetHeight);
+        });
+        var scratch = $("scratch");
+        scratch.style.width = contentW + "px";
+        scratch.innerHTML = "";
+        var MIN_SPLIT = fontPx * 2.4;
+        function paraHeight(text, label, dir, width, size, line) {
+          var wrap = el("div");
+          wrap.style.width = width + "px";
+          wrap.appendChild(makePara(text, label, dir, size, line, dir === "ltr" ? "#343434" : null));
+          scratch.appendChild(wrap);
+          var h = wrap.offsetHeight;
+          scratch.removeChild(wrap);
+          return h;
+        }
+        function blockHeight(block, section) {
+          var wrap = el("div");
+          wrap.style.width = effW + "px";
+          var node = blockNode(block, section, fontPx, bk.density);
+          wrap.appendChild(node);
+          scratch.appendChild(wrap);
+          var h = wrap.offsetHeight;
+          scratch.removeChild(wrap);
+          return h;
+        }
+        function maxPrefix(text, measureText, avail) {
+          var words = text.split(/\s+/).filter(function (w) { return w.length > 0; });
+          var lo = 0, hi = words.length;
+          while (lo < hi) {
+            var mid = Math.ceil((lo + hi) / 2);
+            if (measureText(words.slice(0, mid).join(" ")) <= avail) lo = mid; else hi = mid - 1;
+          }
+          return { count: lo, words: words };
+        }
+        function splitBlock(item, avail) {
+          if (avail < MIN_SPLIT) return null;
+          var block = item.block, section = item.section;
+          if (block.kind === "heading") return null;
+          var showHe = bk.language !== "english" && (block.he || "").trim() !== "";
+          var showEn = bk.language !== "hebrew" && (block.en || "").trim() !== "";
+          if (!showHe && !showEn) return null;
+          var labels = labelsFor(block, section, showHe);
+          var heMeasure = function (t) { return paraHeight(t, labels.heLabel, "rtl", effW, fontPx, metrics.heLine); };
+          var enMeasure = function (t) { return paraHeight(t, labels.enLabel, "ltr", effW, fontPx * 0.92, metrics.enLine); };
+          var firstHe = block.he, firstEn = block.en, restHe = "", restEn = "";
+          if (bk.translationLayout === "columns" && showHe && showEn) {
+            var heK = maxPrefix(block.he, function (t) { return paraHeight(t, labels.heLabel, "rtl", colW, fontPx, metrics.heLine); }, avail);
+            var enK = maxPrefix(block.en, function (t) { return paraHeight(t, labels.enLabel, "ltr", colW, fontPx * 0.92, metrics.enLine); }, avail);
+            if (heK.count === 0 && enK.count === 0) return null;
+            if (heK.count === heK.words.length && enK.count === enK.words.length) return null;
+            firstHe = heK.words.slice(0, heK.count).join(" "); restHe = heK.words.slice(heK.count).join(" ");
+            firstEn = enK.words.slice(0, enK.count).join(" "); restEn = enK.words.slice(enK.count).join(" ");
+          } else if (showHe && showEn) {
+            var fullHeH = heMeasure(block.he);
+            if (fullHeH > avail) {
+              var hk = maxPrefix(block.he, heMeasure, avail);
+              if (hk.count === 0 || hk.count === hk.words.length) return null;
+              firstHe = hk.words.slice(0, hk.count).join(" "); restHe = hk.words.slice(hk.count).join(" ");
+              firstEn = ""; restEn = block.en;
+            } else {
+              var ek = maxPrefix(block.en, enMeasure, avail - fullHeH - 2);
+              if (ek.count === ek.words.length) return null;
+              firstEn = ek.words.slice(0, ek.count).join(" "); restEn = ek.words.slice(ek.count).join(" ");
+              restHe = "";
+            }
+          } else if (showHe) {
+            var hk2 = maxPrefix(block.he, heMeasure, avail);
+            if (hk2.count === 0 || hk2.count === hk2.words.length) return null;
+            firstHe = hk2.words.slice(0, hk2.count).join(" "); restHe = hk2.words.slice(hk2.count).join(" ");
+            firstEn = ""; restEn = block.en;
+          } else {
+            var ek2 = maxPrefix(block.en, enMeasure, avail);
+            if (ek2.count === 0 || ek2.count === ek2.words.length) return null;
+            firstEn = ek2.words.slice(0, ek2.count).join(" "); restEn = ek2.words.slice(ek2.count).join(" ");
+            firstHe = block.he; restHe = "";
+          }
+          var firstBlock = { kind: block.kind, he: firstHe, en: firstEn, label: block.label };
+          var restBlock = { kind: block.kind, he: restHe, en: restEn };
+          var firstH = blockHeight(firstBlock, section);
+          if (firstH <= 0 || firstH > avail + metrics.gapAfter) return null;
+          return {
+            first: { type: "block", block: firstBlock, day: item.day, section: section },
+            firstH: firstH,
+            rest: { type: "block", block: restBlock, day: item.day, section: section },
+            restH: blockHeight(restBlock, section)
+          };
+        }
+        var renderItems = flow.slice();
+        var hs = heights.slice();
+        var packed = [], breakBefore = [], pendingBreak = false;
+        var cur = [], curH = 0, prevMb = 0;
+        function flush() {
+          if (cur.length) { packed.push(cur); breakBefore.push(pendingBreak); pendingBreak = false; }
+          cur = []; curH = 0; prevMb = 0;
+        }
+        var i = 0, guard = 0;
+        while (i < renderItems.length && guard++ < 100000) {
+          var item = renderItems[i];
+          var h = hs[i] || 0;
+          if (item.type === "cover") {
+            flush();
+            packed.push([i]); breakBefore.push(true); pendingBreak = true;
+            i++; continue;
+          }
+          if (item.type === "dayhead" && bk.density === "spacious") {
+            flush();
+            if (twoCol) pendingBreak = true;
+          }
+          var mgn = marginsFor(item, bk.density, metrics);
+          var gap = cur.length === 0 ? mgn.mt : Math.max(prevMb, mgn.mt);
+          var need = gap + h;
+          if (item.type === "dayhead" || item.type === "sechead" || (item.type === "block" && item.block.kind === "heading"))
+            need += Math.min(hs[i + 1] || 0, 90);
+          if (curH + need > contentH) {
+            if (item.type === "block") {
+              var split = splitBlock(item, contentH - curH - gap);
+              if (split) {
+                renderItems[i] = split.first; hs[i] = split.firstH;
+                renderItems.splice(i + 1, 0, split.rest); hs.splice(i + 1, 0, split.restH);
+                cur.push(i); flush(); i++; continue;
+              }
+            }
+            if (cur.length) { flush(); continue; }
+            cur.push(i); curH += gap + h; prevMb = mgn.mb; i++; continue;
+          }
+          cur.push(i); curH += gap + h; prevMb = mgn.mb; i++;
+        }
+        flush();
+        var physPages;
+        if (twoCol) {
+          physPages = [];
+          var curPage = [];
+          packed.forEach(function (unit, ui) {
+            var first = unit[0];
+            var isCover = first != null && renderItems[first] && renderItems[first].type === "cover";
+            if (isCover) {
+              if (curPage.length) physPages.push(curPage);
+              curPage = [];
+              physPages.push([unit]);
+              return;
+            }
+            if ((breakBefore[ui] && curPage.length > 0) || curPage.length >= 2) { physPages.push(curPage); curPage = []; }
+            curPage.push(unit);
+          });
+          if (curPage.length) physPages.push(curPage);
+        } else {
+          physPages = packed.map(function (p) { return [p]; });
+        }
+        view = { items: renderItems, pages: physPages };
+      }
+      /* ---------------- page rendering ---------------- */
+      function pageHead(pageIdxs) {
+        var day = null, chumash = false;
+        for (var k = 0; k < pageIdxs.length; k++) {
+          var it = view.items[pageIdxs[k]];
+          if (!it) continue;
+          if (it.type === "cover") return null;
+          if (!day) day = it.day;
+          var sec = it.type === "block" ? it.section : (it.type === "dayhead" ? null : it.item.section);
+          if (sec === "chumash" || sec === "shnei_mikra") chumash = true;
+        }
+        if (!day) return null;
+        var parshaEn = "", parshaHe = "";
+        if (chumash) {
+          for (var j = 0; j < day.items.length; j++) {
+            var di = day.items[j];
+            if (di.section === "chumash" || di.section === "shnei_mikra") {
+              var p = extractParsha(di.titleEn, di.titleHe);
+              if (p.en || p.he) {
+                parshaEn = (p.en.split(/\s+[—–]\s+/)[0] || p.en).trim();
+                parshaHe = p.he;
+                break;
+              }
+            }
+          }
+        }
+        return { day: day, parshaEn: parshaEn, parshaHe: parshaHe };
+      }
+      function runningHeadNode(pageIdxs, pad) {
+        if (!pageIdxs) return null;
+        var head = pageHead(pageIdxs);
+        if (!head) return null;
+        var day = head.day;
+        var hebHe = day.hebrewDateHe, hebEn = day.hebrewDateEn;
+        var weekday = prettyDate(day.date).split(",")[0];
+        var englishLine = [weekday, (hebHe && hebEn && hebEn !== hebHe) ? hebEn : ""].filter(Boolean).join(" · ");
+        var wrap = el("div");
+        wrap.style.cssText = "position:absolute;top:12px;left:" + pad.x + "px;right:" + pad.x + "px;color:#656565";
+        var row = el("div");
+        row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:22px";
+        if (hebHe || hebEn) {
+          var left = el("span", null, englishLine);
+          left.setAttribute("dir", "ltr");
+          left.style.cssText = "font-size:8.5px;color:#7d7d7d;white-space:nowrap;flex-shrink:0";
+          row.appendChild(left);
+          if (head.parshaEn || head.parshaHe) {
+            var mid = el("span");
+            mid.style.cssText = "font-size:9.5px;color:#5e5e5e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center";
+            if (head.parshaEn) mid.appendChild(document.createTextNode("Parshat " + head.parshaEn));
+            if (head.parshaEn && head.parshaHe) mid.appendChild(document.createTextNode(" · "));
+            if (head.parshaHe) { var ps = el("span", null, "פרשת " + head.parshaHe); ps.setAttribute("dir", "rtl"); mid.appendChild(ps); }
+            row.appendChild(mid);
+          } else {
+            row.appendChild(el("span"));
+          }
+          var right = el("span", null, hebHe || hebEn);
+          right.setAttribute("dir", "rtl");
+          right.style.cssText = "font-size:15px;font-weight:700;color:#222222;line-height:1.45;white-space:nowrap;flex-shrink:0";
+          row.appendChild(right);
+        } else {
+          var only = el("span", null, prettyDate(day.date));
+          only.style.cssText = "font-size:11px";
+          row.appendChild(only);
+        }
+        wrap.appendChild(row);
+        var rule = el("div");
+        rule.style.cssText = "border-top:1px solid #d1d1d1;margin-top:6px";
+        wrap.appendChild(rule);
+        return wrap;
+      }
+      function renderPage(cols, pageNum, forCapture) {
+        var fontPx = FONT_PX[bk.fontSize];
+        var dims = pageDims(bk.layout, bk.pageSize);
+        var pad = bk.density === "compact" ? PAD_COMPACT : PAD_SPACIOUS;
+        var twoCol = bk.language === "hebrew" && bk.hebrewLayout === "columns";
+        var contentW = dims.w - pad.x * 2;
+        var metrics = blockMetrics(fontPx, bk.density);
+        var colW = (contentW - metrics.colGap) / 2;
+        var flat = cols ? cols.reduce(function (a, c) { return a.concat(c); }, []) : null;
+        var page = el("div", "paper");
+        page.style.cssText = "width:" + dims.w + "px;height:" + dims.h + "px;padding:" + pad.top + "px " + pad.x + "px " + pad.bottom + "px" +
+          (forCapture ? ";box-shadow:none" : "");
+        var head = runningHeadNode(flat, pad);
+        if (head) page.appendChild(head);
+        function renderItem(idx) {
+          var item = view.items[idx];
+          if (!item) return null;
+          if (item.type === "cover") {
+            var c = el("div");
+            c.style.height = "100%";
+            c.appendChild(coverNode(fontPx));
+            return c;
+          }
+          return flowItemNode(item, fontPx, bk.density);
+        }
+        var isCoverPage = flat && flat.length === 1 && view.items[flat[0]] && view.items[flat[0]].type === "cover";
+        if (!twoCol || isCoverPage) {
+          (flat || []).forEach(function (idx) { var n = renderItem(idx); if (n) page.appendChild(n); });
+        } else if (cols) {
+          cols.forEach(function (colIdxs, ci) {
+            var col = el("div");
+            col.style.cssText = "position:absolute;top:" + pad.top + "px;bottom:" + pad.bottom + "px;width:" + colW + "px;overflow:hidden;" +
+              (ci === 0 ? "right:" + pad.x + "px" : "left:" + pad.x + "px");
+            colIdxs.forEach(function (idx) { var n = renderItem(idx); if (n) col.appendChild(n); });
+            page.appendChild(col);
+          });
+          if (cols.length > 0) {
+            var mid = el("div");
+            mid.style.cssText = "position:absolute;top:" + pad.top + "px;bottom:" + pad.bottom + "px;left:50%;border-left:1px solid #e3e3e3";
+            page.appendChild(mid);
+          }
+        }
+        if (flat) {
+          var pn = el("div", null, String(pageNum));
+          pn.style.cssText = "position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#959595;font-size:11px";
+          page.appendChild(pn);
+        }
+        return page;
+      }
+      function renderPreview() {
+        var holder = $("pages");
+        holder.innerHTML = "";
+        var dims = pageDims(bk.layout, bk.pageSize);
+        function scaled(node, w, h) {
+          var outer = el("div", "scaled");
+          var inner = el("div", "inner");
+          inner.style.width = w + "px"; inner.style.height = h + "px";
+          inner.appendChild(node);
+          outer.appendChild(inner);
+          holder.appendChild(outer);
+          var fit = function () {
+            var cw = outer.clientWidth || w;
+            var s = Math.min(1, cw / w);
+            inner.style.transform = "scale(" + s + ")";
+            outer.style.height = Math.ceil(h * s) + "px";
+          };
+          fit();
+          return { outer: outer, fit: fit };
+        }
+        var fitters = [];
+        if (bk.layout === "booklet") {
+          var sheets = impose(view.pages);
+          sheets.forEach(function (s) {
+            var sheet = el("div", "paper");
+            sheet.style.cssText = "width:" + dims.sheetW + "px;height:" + dims.sheetH + "px;display:flex;box-shadow:0 10px 34px rgba(0,0,0,0.28)";
+            sheet.appendChild(renderPage(s.left, s.left ? view.pages.indexOf(s.left) + 1 : 0, false));
+            sheet.appendChild(renderPage(s.right, s.right ? view.pages.indexOf(s.right) + 1 : 0, false));
+            /* pages inside a sheet carry their own shadow in the private
+               app too — flatten it so the sheet reads as one sheet */
+            sheet.querySelectorAll(".paper").forEach(function (p) { p.style.boxShadow = "none"; });
+            fitters.push(scaled(sheet, dims.sheetW, dims.sheetH));
+          });
+        } else {
+          view.pages.forEach(function (p, i) {
+            fitters.push(scaled(renderPage(p, i + 1, false), dims.w, dims.h));
+          });
+        }
+        if (view.pages.length === 0) {
+          holder.appendChild(el("p", "view-note", "Preparing pages…"));
+        }
+        renderPreview._fitters = fitters;
+      }
+      window.addEventListener("resize", function () {
+        if (renderPreview._fitters) renderPreview._fitters.forEach(function (f) { f.fit(); });
+      });
+      /* ---------------- PDF ---------------- */
+      function pdfPageMm(layout, pageSize) {
+        if (layout === "booklet")
+          return pageSize === "a4" ? { wMm: 297, hMm: 210, orientation: "landscape" } : { wMm: 279.4, hMm: 215.9, orientation: "landscape" };
+        if (pageSize === "a4") return { wMm: 210, hMm: 297, orientation: "portrait" };
+        if (pageSize === "half") return { wMm: 139.7, hMm: 215.9, orientation: "portrait" };
+        return { wMm: 215.9, hMm: 279.4, orientation: "portrait" };
+      }
+      function buildCapture() {
+        var cap = $("capture");
+        cap.innerHTML = "";
+        var dims = pageDims(bk.layout, bk.pageSize);
+        if (bk.layout === "booklet") {
+          impose(view.pages).forEach(function (s) {
+            var sheet = el("div");
+            sheet.setAttribute("data-pdf-target", "");
+            sheet.style.cssText = "width:" + dims.sheetW + "px;height:" + dims.sheetH + "px;display:flex;background:#ffffff";
+            sheet.appendChild(renderPage(s.left, s.left ? view.pages.indexOf(s.left) + 1 : 0, true));
+            sheet.appendChild(renderPage(s.right, s.right ? view.pages.indexOf(s.right) + 1 : 0, true));
+            cap.appendChild(sheet);
+          });
+        } else {
+          view.pages.forEach(function (p, i) {
+            var wrap = el("div");
+            wrap.setAttribute("data-pdf-target", "");
+            wrap.style.cssText = "width:" + dims.w + "px;height:" + dims.h + "px;background:#ffffff";
+            wrap.appendChild(renderPage(p, i + 1, true));
+            cap.appendChild(wrap);
+          });
+        }
+      }
+      async function downloadPdf(btn) {
+        var errEl = $("pdf-error"), progEl = $("pdf-progress");
+        errEl.hidden = true;
+        if (!window.jspdf || !window.jspdf.jsPDF || !window.modernScreenshot) {
+          errEl.textContent = "The PDF tools could not be loaded — check your connection and try again.";
+          errEl.hidden = false;
+          return;
+        }
+        if (view.pages.length === 0) return;
+        btn.disabled = true;
+        var orig = btn.textContent;
+        btn.textContent = "Building PDF…";
+        progEl.hidden = false;
+        try {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+          buildCapture();
+          await new Promise(function (r) { setTimeout(r, 60); });
+          var targets = $("capture").querySelectorAll("[data-pdf-target]");
+          if (targets.length === 0) throw new Error("No pages are ready yet.");
+          var mm = pdfPageMm(bk.layout, bk.pageSize);
+          var pdf = new window.jspdf.jsPDF({ orientation: mm.orientation, unit: "mm", format: [mm.wMm, mm.hMm], compress: true });
+          for (var i = 0; i < targets.length; i++) {
+            progEl.textContent = "Building PDF — page " + (i + 1) + " of " + targets.length;
+            var canvas = await window.modernScreenshot.domToCanvas(targets[i], {
+              scale: 2.5, backgroundColor: "#ffffff",
+              width: targets[i].offsetWidth, height: targets[i].offsetHeight
+            });
+            var img = canvas.toDataURL("image/jpeg", 0.92);
+            if (i > 0) pdf.addPage([mm.wMm, mm.hMm], mm.orientation);
+            pdf.addImage(img, "JPEG", 0, 0, mm.wMm, mm.hMm, undefined, "FAST");
+          }
+          var twoCol = bk.language === "hebrew" && bk.hebrewLayout === "columns";
+          pdf.save("chitas-" + bk.from + "-to-" + bk.to + "-" + bk.layout +
+            (bk.density === "compact" ? "-compact" : "") + (twoCol ? "-hebrew-2col" : "") + ".pdf");
+        } catch (e) {
+          errEl.textContent = "Could not build the PDF: " + (e && e.message ? e.message : "unknown error") +
+            ". Try again, or try a smaller booklet.";
+          errEl.hidden = false;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = orig;
+          progEl.hidden = true;
+        }
+      }
+      /* ---------------- view controls + open ---------------- */
+      function seg(label, value, options, onChange) {
+        var wrap = el("div", "seg");
+        wrap.appendChild(el("span", "cap", label));
+        var opts = el("div", "opts");
+        options.forEach(function (pair) {
+          var b = el("button", null, pair[1]);
+          b.type = "button";
+          b.setAttribute("aria-pressed", value === pair[0] ? "true" : "false");
+          b.addEventListener("click", function () { onChange(pair[0]); });
+          opts.appendChild(b);
+        });
+        wrap.appendChild(opts);
+        return wrap;
+      }
+      function renderControls() {
+        var c = $("view-controls");
+        c.innerHTML = "";
+        c.appendChild(seg("Language", bk.language, [["hebrew", "Hebrew"], ["english", "English"], ["both", "Both"]],
+          function (v) { bk.language = v; refreshBooklet(); }));
+        if (bk.language === "both")
+          c.appendChild(seg("Translation", bk.translationLayout, [["columns", "Side by side"], ["stacked", "Paragraph by paragraph"]],
+            function (v) { bk.translationLayout = v; refreshBooklet(); }));
+        if (bk.language === "hebrew")
+          c.appendChild(seg("Hebrew layout", bk.hebrewLayout, [["full", "Full page"], ["columns", "Two columns"]],
+            function (v) { bk.hebrewLayout = v; refreshBooklet(); }));
+        c.appendChild(seg("Spacing", bk.density, [["spacious", "Spacious"], ["compact", "Compact"]],
+          function (v) { bk.density = v; refreshBooklet(); }));
+        c.appendChild(seg("Layout", bk.layout, [["regular", "Regular pages"], ["booklet", "Booklet fold"]],
+          function (v) { bk.layout = v; refreshBooklet(); }));
+        c.appendChild(seg("Paper", bk.pageSize, [["letter", "Letter"], ["a4", "A4"], ["half", "Half"]],
+          function (v) { bk.pageSize = v; refreshBooklet(); }));
+        c.appendChild(seg("Font", bk.fontSize, [["small", "Small"], ["medium", "Medium"], ["large", "Large"]],
+          function (v) { bk.fontSize = v; refreshBooklet(); }));
+        var dl = el("button", "btn-ink", "Download PDF");
+        dl.type = "button";
+        dl.style.marginLeft = "auto";
+        dl.addEventListener("click", function () { downloadPdf(dl); });
+        c.appendChild(dl);
+        var notes = [];
+        if (bk.layout === "booklet")
+          notes.push("The PDF is ready to print: print it double-sided with “flip on short edge”, then fold the whole stack in half. Pages are already arranged in fold order.");
+        else
+          notes.push("The PDF downloads ready to print, with the pages in reading order.");
+        if (bk.density === "compact")
+          notes.push("Compact spacing: each section — and each new day — starts right where the previous one ended, and a long paragraph that reaches the bottom of a page continues at the top of the next one, so pages are filled instead of left half blank.");
+        if (bk.language === "hebrew" && bk.hebrewLayout === "columns")
+          notes.push("Two-column Hebrew layout: the text is set in two columns read right to left — down the right column first, then the left column — like a sefer.");
+        var noteEl = $("view-note");
+        noteEl.textContent = notes.join(" ");
+        noteEl.hidden = notes.length === 0;
+      }
+      function refreshBooklet() {
+        renderControls();
+        paginate();
+        renderPreview();
+      }
+      function repaginateSoon() {
+        /* Fonts change measured heights; re-paginate once they arrive. */
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () { if (bk) { paginate(); renderPreview(); } });
+        }
+      }
+      function openBooklet(cfg) {
+        bk = cfg;
+        bkDays = assembleDays(cfg);
+        flowCache = buildFlow(bkDays);
+        $("bk-title").textContent = "Chitas — " + rangeLabel(cfg.from, cfg.to);
+        var firstHe = "", firstEn = "", lastHe = "", lastEn = "";
+        bkDays.forEach(function (d) {
+          if (!firstHe && d.hebrewDateHe) { firstHe = d.hebrewDateHe; firstEn = d.hebrewDateEn; }
+          if (d.hebrewDateHe) { lastHe = d.hebrewDateHe; lastEn = d.hebrewDateEn; }
+        });
+        var hebEl = $("bk-heb");
+        if (firstHe) {
+          hebEl.hidden = false;
+          hebEl.innerHTML = "";
+          var hs = el("span", null, lastHe && lastHe !== firstHe ? firstHe + " – " + lastHe : firstHe);
+          hs.setAttribute("dir", "rtl");
+          hebEl.appendChild(hs);
+          var tr = lastEn && lastEn !== firstEn ? firstEn + " – " + lastEn : firstEn;
+          if (tr && tr !== firstHe) {
+            var ts = el("span", "tr", " · " + tr); ts.setAttribute("dir", "ltr");
+            hebEl.appendChild(ts);
+          }
+        } else hebEl.hidden = true;
+        var par = { en: "", he: "" };
+        outer: for (var i = 0; i < bkDays.length; i++) {
+          for (var j = 0; j < bkDays[i].items.length; j++) {
+            var it = bkDays[i].items[j];
+            if (it.section === "chumash" || it.section === "shnei_mikra") {
+              var p = extractParsha(it.titleEn, it.titleHe);
+              if (p.en || p.he) { par = p; break outer; }
+            }
+          }
+        }
+        var parEl = $("bk-parsha");
+        if (par.en || par.he) {
+          parEl.hidden = false;
+          parEl.innerHTML = "";
+          parEl.appendChild(el("span", "cap", "Parsha of the week: "));
+          if (par.en) parEl.appendChild(el("span", null, "Parshat " + par.en));
+          if (par.he) { if (par.en) parEl.appendChild(document.createTextNode(" · ")); var ps = el("span", null, "פרשת " + par.he); ps.setAttribute("dir", "rtl"); parEl.appendChild(ps); }
+        } else parEl.hidden = true;
+        $("bk-sub").textContent = prettyShort(cfg.from) + " – " + prettyShort(cfg.to) + " · Texts from Chabad.org Daily Study";
+        $("builder-view").hidden = true;
+        $("booklet-view").hidden = false;
+        window.scrollTo(0, 0);
+        refreshBooklet();
+        repaginateSoon();
+      }
+      $("back-btn").addEventListener("click", function () {
+        $("booklet-view").hidden = true;
+        $("builder-view").hidden = false;
+        window.scrollTo(0, 0);
+      });
+      initBuilder();
+    </script>
+  </body>
+</html>
