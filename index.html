@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script>try{var t=localStorage.getItem("cbb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("cbb-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);else if(t!=="auto")document.documentElement.setAttribute("data-theme","light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/png" href="assets/icon-192.png" />
@@ -323,6 +323,14 @@
       .tiny { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 13px; min-height: 2rem; }
       .tiny:hover { border-color: var(--accent); }
 
+
+      .theme-seg { display: flex; border: 1.5px solid var(--accent); border-radius: 12px; overflow: hidden; background: var(--surface-2); flex-shrink: 0; }
+      .theme-seg button { border: 0; background: transparent; color: var(--ink); padding: 6px 12px; font-size: 14px; min-height: 2.25rem; display: inline-flex; align-items: center; gap: 6px; border-radius: 0; }
+      .theme-seg button + button { border-left: 1px solid var(--border); }
+      .theme-seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+      .topbar-in { flex-wrap: wrap; }
+      @media (max-width: 700px) { .theme-seg { order: 5; width: 100%; } .theme-seg button { flex: 1; justify-content: center; } }
+      .about-ver { font-size: 12px; color: var(--dim); margin-top: 4px; }
       /* floating feedback chat (same pattern as AI Finds) */
       .fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 28px; background: var(--ink); color: var(--surface); border: 2px solid var(--accent); box-shadow: 0 8px 22px rgba(0,0,0,.32); display: grid; place-items: center; z-index: 50; padding: 0; transition: transform .18s; }
       .fab:hover { transform: translateY(-2px); }
@@ -378,7 +386,12 @@
           <button type="button" class="tb-btn" id="install-btn" hidden><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">Install</span></button>
           <button type="button" class="tb-btn" id="share-btn" aria-label="Share this page"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span class="lbl">Share</span></button>
           <button type="button" class="tb-btn" id="fb-btn" aria-label="Send feedback"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg><span class="lbl">Feedback</span></button>
-          <button type="button" class="tb-btn" id="theme-btn" aria-label="Change theme"><span id="theme-ic" style="display:inline-flex"></span><span class="lbl" id="theme-lbl">Auto</span></button>
+
+        </div>
+      <div class="theme-seg" id="theme-seg" role="group" aria-label="Appearance">
+          <button type="button" data-th="light" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Day</span></button>
+          <button type="button" data-th="auto" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span>Auto</span></button>
+          <button type="button" data-th="dark" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13.5A9 9 0 1 1 10.5 3a7 7 0 0 0 10.5 10.5z"/></svg><span>Night</span></button>
         </div>
       </div>
     </header>
@@ -545,7 +558,9 @@
           <li>Your choices are remembered on this device.</li>
         </ul>
         <p>The text comes from the Daily Study on Chabad.org. A few sections could not be fetched for some days. The booklet marks the gap and links to that day on Chabad.org.</p>
+        <p>Day, Auto or Night appearance is in the bar at the top. Auto follows your phone or computer setting. You can install this as an app from the Install button or your browser menu, and it works offline once loaded.</p>
         <p>Nothing you pick is uploaded. Feedback you send is the only thing that leaves your device, and only if you press Send.</p>
+        <p class="about-ver">Version 1.2 · <button type="button" class="tiny" id="ab-reset">Reset my choices</button></p>
         <div class="sheet-actions">
           <button type="button" class="btn-line" id="ab-fb">Send feedback</button>
           <button type="button" class="btn-big" id="ab-close">Close</button>
@@ -1939,16 +1954,15 @@
         function themeNow() { var t = root.getAttribute("data-theme"); return t === "light" || t === "dark" ? t : "auto"; }
         function paintTheme() {
           var t = themeNow();
-          var P = { dark: '<path d="M21 13.5A9 9 0 1 1 10.5 3a7 7 0 0 0 10.5 10.5z"/>', light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>' };
-          $("theme-ic").innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + P[t] + '</svg>';
-          $("theme-lbl").textContent = t === "dark" ? "Dark" : t === "light" ? "Light" : "Auto";
+          Array.prototype.forEach.call($("theme-seg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-th") === t ? "true" : "false"); });
           var m = document.querySelector('meta[name="theme-color"]');
           if (m) m.setAttribute("content", t === "dark" ? "#1d1a14" : "#16233f");
         }
-        $("theme-btn").addEventListener("click", function () {
-          var n = { auto: "light", light: "dark", dark: "auto" }[themeNow()];
+        $("theme-seg").addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var n = b.getAttribute("data-th");
           if (n === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", n);
-          try { if (n === "auto") localStorage.removeItem("cbb-theme"); else localStorage.setItem("cbb-theme", n); } catch (e) {}
+          try { localStorage.setItem("cbb-theme", n); } catch (x) {}
           paintTheme();
         });
         paintTheme();
@@ -2079,6 +2093,7 @@
         ["fab", "fb-btn", "fb-btn2", "ab-fb"].forEach(function (id) { $(id).addEventListener("click", openFb); });
         $("fx").addEventListener("click", closeFb);
         $("about-btn").addEventListener("click", function () { openOv("ab-ov", "ab-close"); });
+        $("ab-reset").addEventListener("click", function () { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
         $("ab-close").addEventListener("click", function () { closeOv("ab-ov"); });
         var ft = $("ft");
         ft.addEventListener("input", function () { syncBtns(); ft.style.height = "auto"; ft.style.height = Math.min(ft.scrollHeight, 110) + "px"; });
