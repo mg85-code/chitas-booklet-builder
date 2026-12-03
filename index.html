@@ -322,7 +322,48 @@
       .quick .cap { font-size: 12px; color: var(--dim); }
       .tiny { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 13px; min-height: 2rem; }
       .tiny:hover { border-color: var(--accent); }
-      @media print { .topbar, .site-foot, .overlay, .toast { display: none !important; } }
+
+      /* floating feedback chat (same pattern as AI Finds) */
+      .fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 28px; background: var(--ink); color: var(--surface); border: 2px solid var(--accent); box-shadow: 0 8px 22px rgba(0,0,0,.32); display: grid; place-items: center; z-index: 50; padding: 0; transition: transform .18s; }
+      .fab:hover { transform: translateY(-2px); }
+      .fab:active { transform: scale(.92); }
+      .fchat { position: fixed; z-index: 120; display: none; flex-direction: column; background: var(--bg); inset: 0; animation: pop .22s ease-out; }
+      .fchat.show { display: flex; }
+      @media (min-width: 700px) { .fchat { inset: auto 24px 24px auto; width: 400px; height: min(600px, calc(100vh - 48px)); border: 2px solid var(--accent); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.5), 0 0 0 6px rgba(0,0,0,.1); } }
+      .fch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--surface); padding-top: calc(14px + env(safe-area-inset-top)); }
+      .fch b { font-family: var(--font-display); font-weight: 400; font-size: 20px; display: block; color: var(--ink); }
+      .fch small { color: var(--dim); font-size: 12.5px; }
+      .fcx { border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); width: 40px; height: 40px; border-radius: 20px; font-size: 16px; padding: 0; display: grid; place-items: center; }
+      .fcx:hover { border-color: var(--accent); }
+      .fmsgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+      .bub { max-width: 82%; padding: 10px 13px; border-radius: 16px; font-size: 15px; overflow-wrap: anywhere; animation: pop .25s ease both; }
+      .bub.bot { background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 5px; align-self: flex-start; }
+      .bub.me { background: var(--ink); color: var(--surface); border-bottom-right-radius: 5px; align-self: flex-end; }
+      .bub audio { display: block; margin-top: 6px; max-width: 200px; height: 34px; }
+      .fcomposer { padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
+      .finput { display: flex; align-items: flex-end; gap: 6px; background: var(--bg); border: 1.5px solid var(--accent); border-radius: 26px; padding: 4px 5px 4px 16px; }
+      .finput textarea { flex: 1; border: 0; outline: 0; resize: none; font: inherit; font-size: 16px; padding: 10px 0; max-height: 110px; min-height: 44px; background: transparent; color: var(--text); }
+      .finput button { width: 42px; height: 42px; min-height: 0; border-radius: 50%; border: 0; display: grid; place-items: center; flex: none; padding: 0; }
+      .fmic { background: var(--accent); color: #fff; }
+      .fmic.rec { background: #9a4a34; animation: pulse 1.2s infinite; }
+      .fsend { background: var(--ink); color: var(--surface); }
+      @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(154,74,52,.18); } }
+      .recbar { display: none; align-items: center; gap: 9px; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 8px 11px; font-size: 13.5px; margin-bottom: 8px; }
+      .recbar.show { display: flex; }
+      .recbar .dot { width: 9px; height: 9px; border-radius: 5px; background: #c0392b; animation: pulse 1.2s infinite; flex: none; }
+      .recbar audio { height: 32px; max-width: 170px; }
+      .recbar .cx { margin-left: auto; background: none; border: 0; color: #9a4a34; font-size: 13px; min-height: 2rem; flex: none; }
+      .hp { position: absolute; left: -9999px; }
+      body.fb-open { overflow: hidden; }
+      /* every button: clear shape, hover, pressed */
+      button { transition: filter .15s, border-color .15s, transform .1s, background .15s; }
+      button:active:not(:disabled) { transform: scale(.97); }
+      .btn-ink, .btn-big { box-shadow: 0 2px 0 rgba(0,0,0,.18), 0 4px 10px rgba(22,35,63,.18); }
+      .btn-line, .tb-btn, .chip { box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+      .chip, .tiny { padding: 6px 14px; }
+      .view-controls { gap: 12px 18px; }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+      @media print { .fab, .fchat, .topbar, .site-foot, .overlay, .toast { display: none !important; } }
       @media (prefers-reduced-motion: no-preference) {
         .sheet { animation: pop .16s ease-out; }
         @keyframes pop { from { transform: translateY(10px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -334,10 +375,10 @@
       <div class="topbar-in">
         <a class="brand" href="./" aria-label="Chitas Booklet Builder home"><img src="assets/icon-192.png" alt="" /><span>Chitas Booklet Builder</span></a>
         <div class="tb-actions">
-          <button type="button" class="tb-btn" id="install-btn" hidden><span class="ic">⬇</span><span class="lbl">Install</span></button>
-          <button type="button" class="tb-btn" id="share-btn" aria-label="Share this page"><span class="ic">⇪</span><span class="lbl">Share</span></button>
-          <button type="button" class="tb-btn" id="fb-btn" aria-label="Send feedback"><span class="ic">✎</span><span class="lbl">Feedback</span></button>
-          <button type="button" class="tb-btn" id="theme-btn" aria-label="Change theme"><span class="ic" id="theme-ic">◐</span><span class="lbl" id="theme-lbl">Auto</span></button>
+          <button type="button" class="tb-btn" id="install-btn" hidden><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">Install</span></button>
+          <button type="button" class="tb-btn" id="share-btn" aria-label="Share this page"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span class="lbl">Share</span></button>
+          <button type="button" class="tb-btn" id="fb-btn" aria-label="Send feedback"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg><span class="lbl">Feedback</span></button>
+          <button type="button" class="tb-btn" id="theme-btn" aria-label="Change theme"><span id="theme-ic" style="display:inline-flex"></span><span class="lbl" id="theme-lbl">Auto</span></button>
         </div>
       </div>
     </header>
@@ -481,29 +522,15 @@
       <button type="button" id="about-btn">About and help</button> · <button type="button" id="fb-btn2">Send feedback</button>
     </footer>
 
-    <div class="overlay" id="fb-ov" hidden role="dialog" aria-modal="true" aria-labelledby="fb-h">
-      <div class="sheet">
-        <div id="fb-form">
-          <h2 id="fb-h">Send feedback</h2>
-          <p class="sub">Tell me what works, what is missing, or what broke.</p>
-          <label class="f">How is it so far? (optional)</label>
-          <div class="stars" id="fb-stars" role="group" aria-label="Rating"></div>
-          <label class="f" for="fb-text">Your feedback</label>
-          <textarea id="fb-text" maxlength="900" placeholder="Type here"></textarea>
-          <label class="f" for="fb-name">Name (optional)</label>
-          <input type="text" id="fb-name" maxlength="30" autocomplete="off" />
-          <p class="msg err" id="fb-err" hidden></p>
-          <div class="sheet-actions">
-            <button type="button" class="btn-line" id="fb-cancel">Cancel</button>
-            <button type="button" class="btn-big" id="fb-send">Send feedback</button>
-          </div>
-        </div>
-        <div id="fb-done" hidden>
-          <h2>Thank you</h2>
-          <p class="sub">Your feedback was sent.</p>
-          <div class="sheet-actions"><button type="button" class="btn-big" id="fb-close">Close</button></div>
-        </div>
-      </div>
+    <button class="fab" id="fab" type="button" aria-label="Send feedback"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg></button>
+    <div class="fchat" id="fchat" role="dialog" aria-label="Feedback">
+      <div class="fch"><div><b>Feedback</b><small>Goes straight to the developer</small></div><button type="button" class="fcx" id="fx" aria-label="Close feedback">✕</button></div>
+      <div class="fmsgs" id="chat"><div class="bub bot">Hi! Tell me what you think of the Chitas Booklet Builder, or what you wish it had. Tap the mic to leave a voice note.</div></div>
+      <div class="fcomposer"><div class="recbar" id="recbar"></div><input class="hp" id="fh" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="finput"><textarea id="ft" rows="1" maxlength="900" placeholder="Type your feedback" aria-label="Your feedback"></textarea>
+          <button type="button" class="fsend" id="fs" style="display:none" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+          <button type="button" class="fmic" id="fm" aria-label="Voice note" title="Voice note: tap to record, tap again to stop, then send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></button>
+        </div></div>
     </div>
 
     <div class="overlay" id="ab-ov" hidden role="dialog" aria-modal="true" aria-labelledby="ab-h">
@@ -1912,7 +1939,8 @@
         function themeNow() { var t = root.getAttribute("data-theme"); return t === "light" || t === "dark" ? t : "auto"; }
         function paintTheme() {
           var t = themeNow();
-          $("theme-ic").textContent = t === "dark" ? "☾" : t === "light" ? "☀" : "◐";
+          var P = { dark: '<path d="M21 13.5A9 9 0 1 1 10.5 3a7 7 0 0 0 10.5 10.5z"/>', light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>' };
+          $("theme-ic").innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + P[t] + '</svg>';
           $("theme-lbl").textContent = t === "dark" ? "Dark" : t === "light" ? "Light" : "Auto";
           var m = document.querySelector('meta[name="theme-color"]');
           if (m) m.setAttribute("content", t === "dark" ? "#1d1a14" : "#16233f");
@@ -1973,40 +2001,22 @@
         var lastFocus = null;
         function openOv(id, focusId) { lastFocus = document.activeElement; $(id).hidden = false; document.body.style.overflow = "hidden"; var f = $(focusId); if (f) f.focus(); }
         function closeOv(id) { $(id).hidden = true; document.body.style.overflow = ""; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
-        ["fb-ov", "ab-ov"].forEach(function (id) {
+        ["ab-ov"].forEach(function (id) {
           $(id).addEventListener("mousedown", function (e) { if (e.target === $(id)) closeOv(id); });
         });
         document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape") ["fb-ov", "ab-ov"].forEach(function (id) { if (!$(id).hidden) closeOv(id); });
+          if (e.key === "Escape") ["ab-ov"].forEach(function (id) { if (!$(id).hidden) closeOv(id); });
         });
 
-        /* ---------- feedback ---------- */
-        var stars = 0;
-        var sbox = $("fb-stars");
-        for (var i = 1; i <= 5; i++) (function (n) {
-          var b = document.createElement("button"); b.type = "button"; b.textContent = "★"; b.setAttribute("aria-label", n + (n === 1 ? " star" : " stars"));
-          b.addEventListener("click", function () { stars = stars === n ? 0 : n; paintStars(); });
-          sbox.appendChild(b);
-        })(i);
-        function paintStars() { Array.prototype.forEach.call(sbox.children, function (b, k) { b.classList.toggle("on", k < stars); }); }
-        function openFb() {
-          $("fb-form").hidden = false; $("fb-done").hidden = true; $("fb-err").hidden = true;
-          $("fb-send").disabled = false; $("fb-send").textContent = "Send feedback";
-          closeOv("ab-ov"); openOv("fb-ov", "fb-text");
-        }
-        $("fb-btn").addEventListener("click", openFb);
-        $("fb-btn2").addEventListener("click", openFb);
-        $("ab-fb").addEventListener("click", openFb);
-        $("fb-cancel").addEventListener("click", function () { closeOv("fb-ov"); });
-        $("fb-close").addEventListener("click", function () { closeOv("fb-ov"); });
-        $("about-btn").addEventListener("click", function () { openOv("ab-ov", "ab-close"); });
-        $("ab-close").addEventListener("click", function () { closeOv("ab-ov"); });
-
+        /* ---------- feedback chat (same approach and storage as AI Finds) ---------- */
+        var FLAG_RE = /\b(fuck(?:ing|ed)?|shit(?:ty)?|bitch|asshole|bastard|dick|cunt|whore|slut|nazi|kike|retard(?:ed)?|scam|fraud|sucks|garbage|hate (?:this|it)|piece of junk)\b|\u05d6\u05d5\u05e0\u05d4|\u05e9\u05e8\u05de\u05d5\u05d8\u05d4|\u05d7\u05d0\u05e8\u05d4|\u05e9\u05de\u05d5\u05e7|\u05e7\u05d0\u05e7\u05e2/i;
+        var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+        var fbRec = null, fbBlob = null, fbTimer = null, fbStream = null, fbChunks = [], fbSec = 0, fbSending = false;
         var CFG = {"projectId":"my-apps-33331","appId":"1:894812263925:web:2eadad69b340f4141efcbc","apiKey":"AIzaSyBOGMesB7arLJa3SxAsqnMeVs1LjyZmBsI","authDomain":"ai-finds.web.app"};
         var fbp = null;
         function fbInit() {
           if (fbp) return fbp;
-          var V = "10.12.0", B = "https://www.gstatic.com/firebasejs/" + V + "/";
+          var B = "https://www.gstatic.com/firebasejs/10.12.0/";
           fbp = Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js")]).then(function (m) {
             var app = m[0].initializeApp(CFG, "cbb");
             return { U: m[1], F: m[2], auth: m[1].getAuth(app), db: m[2].getFirestore(app) };
@@ -2014,24 +2024,95 @@
           fbp.catch(function () { fbp = null; });
           return fbp;
         }
-        $("fb-send").addEventListener("click", function () {
-          var text = $("fb-text").value.trim(), err = $("fb-err");
-          if (!text && !stars) { err.textContent = "Write a note or pick a star rating first."; err.hidden = false; return; }
-          err.hidden = true;
-          var btn = $("fb-send"); btn.disabled = true; btn.textContent = "Sending...";
-          var head = "[Chitas Booklet" + (stars ? " " + stars + "/5" : "") + "] ";
-          var body = (head + text).slice(0, 1000);
-          fbInit().then(function (x) {
-            return (x.auth.currentUser ? Promise.resolve() : x.U.signInAnonymously(x.auth)).then(function () {
-              return x.F.addDoc(x.F.collection(x.db, "feedback"), { text: body, name: $("fb-name").value.trim().slice(0, 30), createdAt: x.F.serverTimestamp() });
+        function recUI() {
+          var bar = $("recbar"), mic = $("fm"); if (!bar) return;
+          if (fbRec) {
+            bar.className = "recbar show";
+            bar.innerHTML = '<span class="dot"></span><span id="recl">Recording… 0:00</span><button type="button" class="cx" id="rcx">Cancel</button>';
+            $("rcx").onclick = function () { recStop(true); };
+          } else if (fbBlob) {
+            bar.className = "recbar show";
+            bar.innerHTML = '<b>Voice note ready</b><audio controls src="' + URL.createObjectURL(fbBlob) + '"></audio><button type="button" class="cx" id="rcx">Remove</button>';
+            $("rcx").onclick = function () { fbBlob = null; recUI(); syncBtns(); };
+          } else { bar.className = "recbar"; bar.innerHTML = ""; }
+          if (mic) mic.classList.toggle("rec", !!fbRec);
+          syncBtns();
+        }
+        function syncBtns() {
+          var ft = $("ft"); if (!ft) return;
+          var has = !!ft.value.trim() || !!fbBlob;
+          $("fs").style.display = has ? "grid" : "none";
+          $("fm").style.display = has && !fbRec ? "none" : "grid";
+        }
+        function recStart() {
+          navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+            fbStream = stream; fbChunks = []; fbSec = 0;
+            fbRec = new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
+            fbRec.ondataavailable = function (e) { if (e.data && e.data.size) fbChunks.push(e.data); };
+            fbRec.onstop = function () {
+              var t = fbRec && fbRec.mimeType, keep = fbRec && fbRec._keep;
+              fbRec = null; clearInterval(fbTimer);
+              if (fbStream) { fbStream.getTracks().forEach(function (x) { x.stop(); }); fbStream = null; }
+              if (keep) fbBlob = new Blob(fbChunks, { type: t || "audio/webm" });
+              recUI();
+            };
+            fbRec._keep = true; fbRec.start(); recUI();
+            fbTimer = setInterval(function () {
+              fbSec++; var e = $("recl");
+              if (e) e.textContent = "Recording… " + Math.floor(fbSec / 60) + ":" + String(fbSec % 60).padStart(2, "0");
+              if (fbSec >= 90) recStop(false);
+            }, 1000);
+          }).catch(function () { fbRec = null; recUI(); toast("Could not use the microphone"); });
+        }
+        function recStop(discard) {
+          if (fbRec && fbRec.state !== "inactive") { fbRec._keep = !discard; try { fbRec.stop(); } catch (e) {} }
+          else { clearInterval(fbTimer); if (discard && fbStream) { fbStream.getTracks().forEach(function (x) { x.stop(); }); fbStream = null; } fbRec = null; if (discard) recUI(); }
+        }
+        function blobUrl(b) { return new Promise(function (r, j) { var f = new FileReader(); f.onload = function () { r(f.result); }; f.onerror = j; f.readAsDataURL(b); }); }
+        function closeFb() { recStop(true); fbBlob = null; $("fchat").classList.remove("show"); $("fab").style.display = ""; document.body.classList.remove("fb-open"); }
+        function openFb() {
+          closeOv("ab-ov");
+          $("fchat").classList.add("show"); $("fab").style.display = "none"; document.body.classList.add("fb-open");
+          recUI(); $("ft").focus();
+        }
+        function addBub(cls, html) { var ch = $("chat"); ch.insertAdjacentHTML("beforeend", '<div class="bub ' + cls + '">' + html + "</div>"); ch.scrollTop = ch.scrollHeight; }
+        ["fab", "fb-btn", "fb-btn2", "ab-fb"].forEach(function (id) { $(id).addEventListener("click", openFb); });
+        $("fx").addEventListener("click", closeFb);
+        $("about-btn").addEventListener("click", function () { openOv("ab-ov", "ab-close"); });
+        $("ab-close").addEventListener("click", function () { closeOv("ab-ov"); });
+        var ft = $("ft");
+        ft.addEventListener("input", function () { syncBtns(); ft.style.height = "auto"; ft.style.height = Math.min(ft.scrollHeight, 110) + "px"; });
+        ft.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("fs").click(); } });
+        $("fm").addEventListener("click", function () { if (fbRec) recStop(false); else recStart(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("fchat").classList.contains("show")) closeFb(); });
+        $("fs").addEventListener("click", function () {
+          if (fbSending) return;
+          if ($("fh").value) { closeFb(); return; }
+          fbSending = true;
+          Promise.resolve().then(function () { if (fbRec) { recStop(false); return new Promise(function (r) { setTimeout(r, 450); }); } }).then(function () {
+            var text = ft.value.trim().slice(0, 900);
+            if (!text && !fbBlob) { toast("Write a message or record a voice note"); fbSending = false; return; }
+            var audio = null, tooBig = false;
+            return (fbBlob ? blobUrl(fbBlob).then(function (u) { if (u.length <= 700000) audio = u; else tooBig = true; }, function () {}) : Promise.resolve()).then(function () {
+              if (tooBig && !text) text = "[A voice note was too long to send]";
+              ft.value = ""; ft.style.height = "auto"; fbBlob = null; recUI();
+              addBub("me", (text ? esc(text) : "🎤 Voice note") + (audio ? '<audio controls src="' + audio + '"></audio>' : ""));
+              var msg = ("[Chitas Booklet] " + text).slice(0, 1000);
+              return fbInit().then(function (x) {
+                return (x.auth.currentUser ? Promise.resolve() : x.U.signInAnonymously(x.auth)).then(function () {
+                  var dc = { text: msg, name: "", createdAt: x.F.serverTimestamp() };
+                  if (audio) dc.audio = audio;
+                  if (FLAG_RE.test(text)) dc.flagged = true;
+                  return x.F.addDoc(x.F.collection(x.db, "feedback"), dc);
+                }).then(function () {
+                  try { x.F.setDoc(x.F.doc(x.db, "stats", "site"), { feedback: x.F.increment(1) }, { merge: true }).catch(function () {}); } catch (e) {}
+                });
+              }).then(function () {
+                setTimeout(function () { addBub("bot", "Got it, thank you."); }, 500);
+                if (tooBig) setTimeout(function () { addBub("bot", "The voice note was too long to attach, but your message still reached us."); }, 1100);
+              }, function () { addBub("bot", "Could not send. Please try again."); });
             });
-          }).then(function () {
-            $("fb-text").value = ""; $("fb-name").value = ""; stars = 0; paintStars();
-            $("fb-form").hidden = true; $("fb-done").hidden = false; $("fb-close").focus();
-          }).catch(function () {
-            btn.disabled = false; btn.textContent = "Try again";
-            err.textContent = "Could not send. Check your connection and try again."; err.hidden = false;
-          });
+          }).then(function () { fbSending = false; }, function () { fbSending = false; });
         });
 
         /* ---------- share ---------- */
