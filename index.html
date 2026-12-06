@@ -379,6 +379,23 @@
         .sheet { animation: pop .16s ease-out; }
         @keyframes pop { from { transform: translateY(10px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
       }
+
+      /* account + saved preferences */
+      .acct-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+      @media (min-width: 640px) { .acct-grid { grid-template-columns: 1fr 1fr 1fr; } }
+      .acct-input {
+        width: 100%; min-height: 2.6rem; padding: 8px 10px; margin-top: 4px;
+        border: 1px solid var(--border); border-radius: 8px;
+        background: var(--surface); color: var(--text); font-size: 15px;
+      }
+      .acct-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+      .acct-link {
+        background: none; border: none; color: var(--accent-ink);
+        text-decoration: underline; font-size: 14px; min-height: 2.25rem; padding: 8px 4px;
+      }
+      #acct-msg { min-height: 1.2em; margin: 10px 0 0; }
+      #acct-status { margin: 2px 0 10px; }
+    </style>
     </style>
   </head>
   <body>
@@ -530,6 +547,39 @@
         <p class="view-note" id="pdf-progress" role="status" hidden></p>
         <p class="view-err" id="pdf-error" role="alert" hidden></p>
         <div class="pages" id="pages"></div>
+      </section>
+
+      <!-- ============================ ACCOUNT ============================ -->
+      <section class="card" id="account-card" aria-label="Account">
+        <h2 class="display">Account</h2>
+        <div id="acct-out">
+          <p class="hint">Sign in to save your booklet choices (sections, language, layout, paper and font size) to your account, so they are set the same way on your other devices. The builder works fully without an account; until you sign in, your choices stay on this device.</p>
+          <div class="acct-grid">
+            <label class="fmt">
+              <span class="cap">Your name (only to create an account)</span>
+              <input class="acct-input" type="text" id="acct-name" autocomplete="name" maxlength="60" />
+            </label>
+            <label class="fmt">
+              <span class="cap">Email</span>
+              <input class="acct-input" type="email" id="acct-email" autocomplete="email" />
+            </label>
+            <label class="fmt">
+              <span class="cap">Password</span>
+              <input class="acct-input" type="password" id="acct-pass" autocomplete="current-password" />
+            </label>
+          </div>
+          <div class="acct-actions">
+            <button type="button" class="btn-ink" id="acct-signin">Sign in</button>
+            <button type="button" class="btn-line" id="acct-signup">Create account</button>
+            <button type="button" class="acct-link" id="acct-forgot">Forgot password</button>
+          </div>
+          <p class="hint" id="acct-msg" role="status"></p>
+        </div>
+        <div id="acct-in" hidden>
+          <p class="hint" id="acct-who" style="margin-bottom:2px;"></p>
+          <p class="hint" id="acct-status"></p>
+          <button type="button" class="btn-line" id="acct-signout">Sign out</button>
+        </div>
       </section>
     </main>
 
@@ -1126,6 +1176,89 @@
           layout: state.layout, pageSize: state.pageSize, fontSize: state.fontSize
         });
       }
+    </script>
+    <script>
+      "use strict";
+      /* ================= saved preferences =================
+         The booklet choices persist on this device; when signed in they
+         also sync to the account (sync script at the end of the page). */
+      var PREFS_KEY = "chitas-booklet-prefs-v1";
+      var PREFS_META_KEY = "chitas-booklet-prefs-meta-v1";
+      var PREF_FIELDS = ["sections", "language", "translationLayout", "hebrewLayout", "density", "layout", "pageSize", "fontSize", "calendarType"];
+      var PREF_VALUES = {
+        language: ["both", "hebrew", "english"],
+        translationLayout: ["columns", "stacked"],
+        hebrewLayout: ["full", "columns"],
+        density: ["spacious", "compact"],
+        layout: ["booklet", "regular"],
+        pageSize: ["letter", "a4", "half"],
+        fontSize: ["small", "medium", "large"],
+        calendarType: ["gregorian", "hebrew"]
+      };
+      function prefsCurrent() {
+        var p = {};
+        PREF_FIELDS.forEach(function (f) { p[f] = f === "sections" ? state.sections.slice() : state[f]; });
+        return p;
+      }
+      function prefsValid(p) {
+        if (!p || typeof p !== "object") return null;
+        var out = {};
+        PREF_FIELDS.forEach(function (f) {
+          if (f === "sections") {
+            if (Array.isArray(p.sections)) {
+              var ss = p.sections.filter(function (x) { return SECTION_KEYS.indexOf(x) >= 0; });
+              if (ss.length) out.sections = ss;
+            }
+            return;
+          }
+          if (PREF_VALUES[f] && PREF_VALUES[f].indexOf(p[f]) >= 0) out[f] = p[f];
+        });
+        return Object.keys(out).length ? out : null;
+      }
+      function prefsApply(p) {
+        var v = prefsValid(p);
+        if (!v) return false;
+        Object.keys(v).forEach(function (f) { state[f] = v[f]; });
+        var sel = {
+          language: "opt-language", translationLayout: "opt-translation",
+          hebrewLayout: "opt-hebrewlayout", density: "opt-density",
+          layout: "opt-layout", pageSize: "opt-pagesize", fontSize: "opt-fontsize"
+        };
+        Object.keys(sel).forEach(function (f) {
+          if (v[f]) { var e = $(sel[f]); if (e) e.value = v[f]; }
+        });
+        $("fmt-translation").hidden = state.language !== "both";
+        $("fmt-hebrewlayout").hidden = state.language !== "hebrew";
+        document.querySelectorAll("[data-caltype]").forEach(function (c) {
+          c.setAttribute("aria-pressed", c.getAttribute("data-caltype") === state.calendarType ? "true" : "false");
+        });
+        renderRange();
+        return true;
+      }
+      function prefsStamp() {
+        try { return parseInt(localStorage.getItem(PREFS_META_KEY) || "0", 10) || 0; } catch (e) { return 0; }
+      }
+      function prefsSetStamp(ms) {
+        try { localStorage.setItem(PREFS_META_KEY, String(ms)); } catch (e) {}
+      }
+      function prefsSaveLocal() {
+        var p = prefsCurrent();
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+          localStorage.setItem(PREFS_META_KEY, String(Date.now()));
+        } catch (e) {}
+        window.__chitasPrefsJson = JSON.stringify(p);
+        if (window.CHITAS_onPrefsChange) { try { window.CHITAS_onPrefsChange(p); } catch (e) {} }
+      }
+      window.CHITAS_PREFS = {
+        current: prefsCurrent, apply: prefsApply, save: prefsSaveLocal,
+        stamp: prefsStamp, setStamp: prefsSetStamp
+      };
+      try {
+        var savedPrefs = localStorage.getItem(PREFS_KEY);
+        if (savedPrefs) prefsApply(JSON.parse(savedPrefs));
+      } catch (e) {}
+      window.__chitasPrefsJson = JSON.stringify(prefsCurrent());
     </script>
     <script>
       "use strict";
@@ -2155,6 +2288,136 @@
         if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
           navigator.serviceWorker.register("sw.js").catch(function () {});
         }
+      })();
+    </script>
+    <script>
+      window.FB_CONFIG = {apiKey: "AIzaSyCOf7YXC2Zi10BxPcRpS0zZ8Q1uPuqmCAc", authDomain: "learning-tracker-ca12f.firebaseapp.com", projectId: "learning-tracker-ca12f", storageBucket: "learning-tracker-ca12f.firebasestorage.app", messagingSenderId: "823203705737", appId: "1:823203705737:web:0fa13036537fd34521a758"};
+    </script>
+    <script>
+      // Optional cloud sync of the booklet preferences: chitasUsers/{uid}.
+      // Local-first: the builder works fully signed out. Preference changes
+      // are noticed by a light poll and saved on the device immediately;
+      // the Firebase modules load in the background and switch account
+      // sync on when they arrive.
+      (function () {
+        if (!window.FB_CONFIG || !window.CHITAS_PREFS) { window.CSYNC = { on: false }; return; }
+        var V = '10.12.2', B = 'https://www.gstatic.com/firebasejs/' + V + '/';
+        window.CSYNC = { on: true, user: null, status: '' };
+        var FB = null, ref = null;
+        function $(id) { return document.getElementById(id); }
+        function msg(t) { var m = $('acct-msg'); if (m) m.textContent = t || ''; }
+        function status(t) {
+          window.CSYNC.status = t;
+          var el = $('acct-status'); if (el) el.textContent = t;
+        }
+        function cleanErr(e) { return (e && e.message ? e.message : String(e)).replace('Firebase: ', ''); }
+        function encode(prefs, updatedMs, name) {
+          return { data: JSON.stringify(prefs), name: name || '', updated: updatedMs };
+        }
+        function decode(docData) {
+          if (!docData || typeof docData.data !== 'string') return null;
+          try { return JSON.parse(docData.data); } catch (e) { return null; }
+        }
+        function decide(localUpdated, cloudUpdated) { return cloudUpdated > localUpdated ? 'pull' : 'push'; }
+        window.__chitasSyncTest = { encode: encode, decode: decode, decide: decide };
+        function renderAcct() {
+          var u = window.CSYNC.user;
+          var out = $('acct-out'), inn = $('acct-in');
+          if (!out || !inn) return;
+          out.hidden = !!u;
+          inn.hidden = !u;
+          if (u) $('acct-who').textContent = 'Signed in as ' + (u.displayName ? u.displayName + ' · ' : '') + (u.email || '');
+        }
+        var timer = null;
+        function push() {
+          if (!FB || !ref || !FB.auth.currentUser) return;
+          var prefs = window.CHITAS_PREFS.current();
+          var ms = Date.now();
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            FB.F.setDoc(ref, encode(prefs, ms, (FB.auth.currentUser && FB.auth.currentUser.displayName) || '')).then(function () {
+              window.CHITAS_PREFS.setStamp(ms);
+              status('Preferences synced');
+            }).catch(function () { status('Offline, will retry'); });
+          }, 600);
+        }
+        window.CHITAS_onPrefsChange = push;
+        setInterval(function () {
+          var nowJson = JSON.stringify(window.CHITAS_PREFS.current());
+          if (nowJson !== window.__chitasPrefsJson) window.CHITAS_PREFS.save();
+        }, 800);
+        function needFb() {
+          if (FB) return false;
+          msg('Still connecting. Please try again in a moment.');
+          return true;
+        }
+        $('acct-signin').addEventListener('click', function () {
+          if (needFb()) return;
+          msg('');
+          FB.A.signInWithEmailAndPassword(FB.auth, $('acct-email').value.trim(), $('acct-pass').value)
+            .catch(function (e) { msg(cleanErr(e)); });
+        });
+        $('acct-signup').addEventListener('click', function () {
+          if (needFb()) return;
+          msg('');
+          var n = $('acct-name').value.trim();
+          FB.A.createUserWithEmailAndPassword(FB.auth, $('acct-email').value.trim(), $('acct-pass').value)
+            .then(function (c) {
+              if (n) { try { FB.A.updateProfile(c.user, { displayName: n }); } catch (e) {} }
+            })
+            .catch(function (e) { msg(cleanErr(e)); });
+        });
+        $('acct-forgot').addEventListener('click', function () {
+          if (needFb()) return;
+          var em = $('acct-email').value.trim();
+          if (!em) { msg('Type your email above first, then tap Forgot password.'); return; }
+          FB.A.sendPasswordResetEmail(FB.auth, em)
+            .then(function () { msg('Reset email sent.'); })
+            .catch(function (e) { msg(cleanErr(e)); });
+        });
+        $('acct-signout').addEventListener('click', function () { if (FB) FB.A.signOut(FB.auth); });
+        renderAcct();
+        (async function () {
+          try {
+            var mods = await Promise.all([
+              import(B + 'firebase-app.js'),
+              import(B + 'firebase-auth.js'),
+              import(B + 'firebase-firestore.js')
+            ]);
+            var app = mods[0].initializeApp(window.FB_CONFIG);
+            var A = mods[1], F = mods[2];
+            var auth = A.getAuth(app), db = F.getFirestore(app);
+            FB = { A: A, F: F, auth: auth, db: db };
+            A.onAuthStateChanged(auth, async function (u) {
+              window.CSYNC.user = u;
+              renderAcct();
+              if (!u) { ref = null; status(''); return; }
+              status('Syncing\u2026');
+              ref = F.doc(db, 'chitasUsers', u.uid);
+              try {
+                var snap = await F.getDoc(ref);
+                if (snap.exists()) {
+                  var d = snap.data();
+                  if (decide(window.CHITAS_PREFS.stamp(), d.updated || 0) === 'pull') {
+                    var p = decode(d);
+                    if (p && window.CHITAS_PREFS.apply(p)) window.CHITAS_PREFS.setStamp(d.updated || 0);
+                  }
+                }
+              } catch (e) {}
+              push();
+              F.onSnapshot(ref, function (sn) {
+                if (!sn.exists() || sn.metadata.hasPendingWrites) return;
+                var d = sn.data();
+                if ((d.updated || 0) > window.CHITAS_PREFS.stamp()) {
+                  var p = decode(d);
+                  if (p && window.CHITAS_PREFS.apply(p)) window.CHITAS_PREFS.setStamp(d.updated || 0);
+                }
+              });
+            });
+          } catch (e) {
+            status('Sync unavailable on this device');
+          }
+        })();
       })();
     </script>
   </body>
