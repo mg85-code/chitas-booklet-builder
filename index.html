@@ -21,10 +21,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Marcellus&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
+    <script>window.__fontsReady=new Promise(function(r){window.__fontsCssLoaded=r;setTimeout(r,4000)});</script>
+    <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';window.__fontsCssLoaded&&window.__fontsCssLoaded()" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet" /></noscript>
     <style>
       /* Chitas Booklet Builder — public edition.
          Sefer-classical theme, matching the private builder: Marcellus for
@@ -396,12 +395,11 @@
       #acct-msg { min-height: 1.2em; margin: 10px 0 0; }
       #acct-status { margin: 2px 0 10px; }
     </style>
-    </style>
   </head>
   <body>
     <header class="topbar">
       <div class="topbar-in">
-        <a class="brand" href="./" aria-label="Chitas Booklet Builder home"><img src="assets/icon-192.png" alt="" /><span>Chitas Booklet Builder</span></a>
+        <a class="brand" href="./" aria-label="Chitas Booklet Builder home"><img src="assets/icon-192.png" alt="" width="34" height="34" decoding="async" /><span>Chitas Booklet Builder</span></a>
         <div class="tb-actions">
           <button type="button" class="tb-btn" id="install-btn" hidden><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">Install</span></button>
           <button type="button" class="tb-btn" id="share-btn" aria-label="Share this page"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span class="lbl">Share</span></button>
@@ -630,9 +628,73 @@
     <div id="scratch" class="paper measurer" aria-hidden="true"></div>
     <div id="capture" class="pdf-capture hidden-stage" aria-hidden="true"></div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.0/dist/index.js"></script>
-    <script src="assets/data.js"></script>
+    <script>
+      /* Fast first paint: the shell and this tiny index (available days,
+         Hebrew dates, which sections exist, parsha titles — mirrored from
+         assets/data.js) render instantly. The full Chabad.org text in
+         data.js (~5 MB) and the PDF tools load in the background / on
+         demand instead of blocking the page. When data.js arrives it
+         replaces this index and the UI re-renders, so a weekly data.js
+         update still wins even if this index is older. */
+      window.CHITAS_DATA = {"days":{"2026-11-19":{"hebrewDateEn":"Kislev 9, 5787","hebrewDateHe":"ט׳ כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayetzei, Fifth Portion (Genesis 30:28–31:16) with Rashi","titleHe":"פרשת ויצא, עליה חמישית"},"daily_wisdom":1,"hayom_yom":1,"rambam_1":1,"rambam_3":1,"sefer_hamitzvos":1,"tanya":1,"tehillim":1}},"2026-11-20":{"hebrewDateEn":"Kislev 10, 5787","hebrewDateHe":"י׳ כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayetzei, Sixth Portion (Genesis 31:17-31:42) with Rashi","titleHe":"פרשת ויצא, עליה ששית"},"hayom_yom":1,"tanya":1,"tehillim":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-11-21":{"hebrewDateEn":"Kislev 11, 5787","hebrewDateHe":"י״א כסלו תשפ״ז","sections":{"hayom_yom":1,"chumash":{"titleEn":"Parshat Vayetzei, Seventh Portion (Genesis 31:43–32:3) with Rashi","titleHe":"פרשת ויצא, עליה שביעית"},"tehillim":1,"tanya":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-11-22":{"hebrewDateEn":"Kislev 12, 5787","hebrewDateHe":"י״ב כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayishlach, First Portion (Genesis 32:4–32:13) with Rashi","titleHe":"פרשת וישלח, עליה ראשונה"},"daily_wisdom":1,"hayom_yom":1,"rambam_1":1,"rambam_3":1,"sefer_hamitzvos":1,"shnei_mikra":{"titleEn":"Parshat Vayishlach, full weekly portion","titleHe":"פרשת וישלח, כל הפרשה"},"tanya":1}},"2026-11-23":{"hebrewDateEn":"Kislev 13, 5787","hebrewDateHe":"י״ג כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayishlach, Second Portion (Genesis 32:14–32:30) with Rashi","titleHe":"פרשת וישלח, עליה שניה"},"daily_wisdom":1,"hayom_yom":1,"rambam_1":1,"rambam_3":1,"sefer_hamitzvos":1,"tanya":1}},"2026-11-24":{"hebrewDateEn":"Kislev 14, 5787","hebrewDateHe":"י״ד כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayishlach, Third Portion (Genesis 32:31–33:5) with Rashi","titleHe":"פרשת וישלח, עליה שלישית"},"daily_wisdom":1,"hayom_yom":1,"rambam_1":1,"rambam_3":1,"sefer_hamitzvos":1,"tanya":1,"tehillim":1}},"2026-11-25":{"hebrewDateEn":"Kislev 15, 5787","hebrewDateHe":"ט״ו כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayishlach, Fourth Portion (Genesis 33:6–33:20) with Rashi","titleHe":"פרשת וישלח, עליה רביעית"},"daily_wisdom":1,"hayom_yom":1,"rambam_1":1,"sefer_hamitzvos":1,"tanya":1,"rambam_3":1}},"2026-11-26":{"hebrewDateEn":"Kislev 16, 5787","hebrewDateHe":"ט״ז כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayishlach, Fifth Portion (Genesis 34:1–35:11) with Rashi","titleHe":"פרשת וישלח, עליה חמישית"},"daily_wisdom":1,"hayom_yom":1,"sefer_hamitzvos":1,"tanya":1,"tehillim":1,"rambam_1":1,"rambam_3":1}},"2026-11-27":{"hebrewDateEn":"Kislev 17, 5787","hebrewDateHe":"י״ז כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayishlach, Sixth Portion (Genesis 35:12–36:19) with Rashi","titleHe":"פרשת וישלח, עליה ששית"},"daily_wisdom":1,"hayom_yom":1,"rambam_1":1,"rambam_3":1,"sefer_hamitzvos":1,"tanya":1,"tehillim":1}},"2026-11-28":{"hebrewDateEn":"Kislev 18, 5787","hebrewDateHe":"י״ח כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayishlach, Seventh Portion (Genesis 36:20–36:43) with Rashi","titleHe":"פרשת וישלח, עליה שביעית"},"daily_wisdom":1,"hayom_yom":1,"rambam_1":1,"rambam_3":1,"sefer_hamitzvos":1,"tanya":1}},"2026-11-29":{"hebrewDateEn":"Kislev 19, 5787","hebrewDateHe":"י״ט כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayeshev, First Portion (Genesis 37:1–37:11) with Rashi","titleHe":"פרשת וישב, עליה ראשונה"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1,"shnei_mikra":{"titleEn":"Parshat Vayeshev, full weekly portion","titleHe":"פרשת וישב, כל הפרשה"}}},"2026-11-30":{"hebrewDateEn":"Kislev 20, 5787","hebrewDateHe":"כ׳ כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayeshev, Second Portion (Genesis 37:12–37:22) with Rashi","titleHe":"פרשת וישב, עליה שניה"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-01":{"hebrewDateEn":"Kislev 21, 5787","hebrewDateHe":"כ״א כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayeshev, Third Portion (Genesis 37:23–37:36) with Rashi","titleHe":"פרשת וישב, עליה שלישית"},"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-02":{"hebrewDateEn":"Kislev 22, 5787","hebrewDateHe":"כ״ב כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayeshev, Fourth Portion (Genesis 38:1–38:30) with Rashi","titleHe":"פרשת וישב, עליה רביעית"},"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-03":{"hebrewDateEn":"Kislev 23, 5787","hebrewDateHe":"כ״ג כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayeshev, Fifth Portion (Genesis 39:1–39:6) with Rashi","titleHe":"פרשת וישב, עליה חמישית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-04":{"hebrewDateEn":"Kislev 24, 5787","hebrewDateHe":"כ״ד כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayeshev, Sixth Portion (Genesis 39:7–39:23) with Rashi","titleHe":"פרשת וישב, עליה שישית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-05":{"hebrewDateEn":"Kislev 25, 5787","hebrewDateHe":"כ״ה כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayeshev, Seventh Portion (Genesis 40:1–40:23) with Rashi","titleHe":"פרשת וישב, עליה שביעית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-06":{"hebrewDateEn":"Kislev 26, 5787","hebrewDateHe":"כ״ו כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Miketz, First Portion (Genesis 41:1–41:14) with Rashi","titleHe":"פרשת מקץ, עליה ראשונה"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1,"shnei_mikra":{"titleEn":"Parshat Miketz, full weekly portion","titleHe":"פרשת מקץ, כל הפרשה"}}},"2026-12-07":{"hebrewDateEn":"Kislev 27, 5787","hebrewDateHe":"כ״ז כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Miketz, Second Portion (Genesis 41:15–41:38) with Rashi","titleHe":"פרשת מקץ, עליה שניה"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-08":{"hebrewDateEn":"Kislev 28, 5787","hebrewDateHe":"כ״ח כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Miketz, Third Portion (Genesis 41:39–41:52) with Rashi","titleHe":"פרשת מקץ, עליה שלישית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-09":{"hebrewDateEn":"Kislev 29, 5787","hebrewDateHe":"כ״ט כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Miketz, Fourth Portion (Genesis 41:53–42:18) with Rashi","titleHe":"פרשת מקץ, עליה רביעית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-10":{"hebrewDateEn":"Kislev 30, 5787","hebrewDateHe":"ל׳ כסלו תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Miketz, Fifth Portion (Genesis 42:19–43:15) with Rashi","titleHe":"פרשת מקץ, עליה חמישית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-11":{"hebrewDateEn":"Teves 1, 5787","hebrewDateHe":"א׳ טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Miketz, Sixth Portion (Genesis 43:16–43:29) with Rashi","titleHe":"פרשת מקץ, עליה שישית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-12":{"hebrewDateEn":"Teves 2, 5787","hebrewDateHe":"ב׳ טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Miketz, Seventh Portion (Genesis 43:30–44:17) with Rashi","titleHe":"פרשת מקץ, עליה שביעית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-13":{"hebrewDateEn":"Teves 3, 5787","hebrewDateHe":"ג׳ טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayigash, First Portion (Genesis 44:18–44:30) with Rashi","titleHe":"פרשת ויגש, עליה ראשונה"},"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1,"shnei_mikra":{"titleEn":"Parshat Vayigash, full weekly portion","titleHe":"פרשת ויגש, כל הפרשה"}}},"2026-12-14":{"hebrewDateEn":"Teves 4, 5787","hebrewDateHe":"ד׳ טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayigash, Second Portion (Genesis 44:31–45:7) with Rashi","titleHe":"פרשת ויגש, עליה שניה"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-15":{"hebrewDateEn":"Teves 5, 5787","hebrewDateHe":"ה׳ טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayigash, Third Portion (Genesis 45:8–45:27) with Rashi","titleHe":"פרשת ויגש, עליה שלישית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-16":{"hebrewDateEn":"Teves 6, 5787","hebrewDateHe":"ו׳ טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayigash, Fourth Portion (Genesis 45:28–46:7) with Rashi","titleHe":"פרשת ויגש, עליה רביעית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-17":{"hebrewDateEn":"Teves 7, 5787","hebrewDateHe":"ז׳ טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayigash, Fifth Portion (Genesis 46:8–46:27) with Rashi","titleHe":"פרשת ויגש, עליה חמישית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-18":{"hebrewDateEn":"Teves 8, 5787","hebrewDateHe":"ח׳ טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayigash, Sixth Portion (Genesis 46:28–47:10) with Rashi","titleHe":"פרשת ויגש, עליה שישית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-19":{"hebrewDateEn":"Teves 9, 5787","hebrewDateHe":"ט׳ טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayigash, Seventh Portion (Genesis 47:11–47:27) with Rashi","titleHe":"פרשת ויגש, עליה שביעית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-20":{"hebrewDateEn":"Teves 10, 5787","hebrewDateHe":"י׳ טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayechi, First Portion (Genesis 47:28–48:9) with Rashi","titleHe":"פרשת ויחי, עליה ראשונה"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1,"shnei_mikra":{"titleEn":"Parshat Vayechi, full weekly portion","titleHe":"פרשת ויחי, כל הפרשה"}}},"2026-12-21":{"hebrewDateEn":"Teves 11, 5787","hebrewDateHe":"י״א טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayechi, Second Portion (Genesis 48:10–48:16) with Rashi","titleHe":"פרשת ויחי, עליה שניה"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-22":{"hebrewDateEn":"Teves 12, 5787","hebrewDateHe":"י״ב טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayechi, Third Portion (Genesis 48:17–48:22) with Rashi","titleHe":"פרשת ויחי, עליה שלישית"},"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-23":{"hebrewDateEn":"Teves 13, 5787","hebrewDateHe":"י״ג טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayechi, Fourth Portion (Genesis 49:1–49:18) with Rashi","titleHe":"פרשת ויחי, עליה רביעית"},"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-24":{"hebrewDateEn":"Teves 14, 5787","hebrewDateHe":"י״ד טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayechi, Fifth Portion (Genesis 49:19–49:26) with Rashi","titleHe":"פרשת ויחי, עליה חמישית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-25":{"hebrewDateEn":"Teves 15, 5787","hebrewDateHe":"ט״ו טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayechi, Sixth Portion (Genesis 49:27–50:20) with Rashi","titleHe":"פרשת ויחי, עליה שישית"},"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}},"2026-12-26":{"hebrewDateEn":"Teves 16, 5787","hebrewDateHe":"ט״ז טבת תשפ״ז","sections":{"chumash":{"titleEn":"Parshat Vayechi, Seventh Portion (Genesis 50:21–50:26) with Rashi","titleHe":"פרשת ויחי, עליה שביעית"},"tehillim":1,"tanya":1,"hayom_yom":1,"daily_wisdom":1,"sefer_hamitzvos":1,"rambam_1":1,"rambam_3":1}}},"missing":{"2026-11-22":{"tehillim":"it could not be fetched from Chabad.org when this public edition was prepared"},"2026-11-28":{"tehillim":"it could not be fetched from Chabad.org when this public edition was prepared"},"2026-11-23":{"tehillim":"it could not be fetched from Chabad.org when this public edition was prepared"},"2026-11-25":{"tehillim":"it could not be fetched from Chabad.org when this public edition was prepared"},"2026-12-01":{"tehillim":"it could not be fetched from Chabad.org when this public edition was prepared"},"2026-12-02":{"tehillim":"it could not be fetched from Chabad.org when this public edition was prepared"},"2026-12-13":{"tehillim":"it could not be fetched from Chabad.org when this public edition was prepared"},"2026-12-22":{"tehillim":"it could not be fetched from Chabad.org when this public edition was prepared"},"2026-12-23":{"tehillim":"it could not be fetched from Chabad.org when this public edition was prepared"},"2026-12-25":{"tehillim":"it could not be fetched from Chabad.org when this public edition was prepared"}},"shnei":{"2026-11-15":1,"2026-11-29":1,"2026-12-06":1,"2026-12-13":1,"2026-12-20":1}};
+      window.__chitasDataLoaded = false;
+      window.__loadChitasData = function () {
+        if (window.__chitasDataPromise) return window.__chitasDataPromise;
+        window.__chitasDataPromise = new Promise(function (resolve, reject) {
+          var s = document.createElement("script");
+          s.src = "assets/data.js"; s.async = true;
+          s.onload = function () {
+            var d = window.CHITAS_DATA;
+            if (!d || !d.days || !Object.keys(d.days).length) {
+              window.__chitasDataPromise = null; reject(new Error("empty data")); return;
+            }
+            window.__chitasDataLoaded = true;
+            try {
+              if (typeof DATA !== "undefined") {
+                DATA = d; DATA_DATES = Object.keys(d.days).sort();
+                RANGE_MIN = DATA_DATES[0]; RANGE_MAX = DATA_DATES[DATA_DATES.length - 1];
+                if (typeof state !== "undefined") {
+                  var clamp = function (v) { return v < RANGE_MIN ? RANGE_MIN : (v > RANGE_MAX ? RANGE_MAX : v); };
+                  state.anchor = clamp(state.anchor); state.customFrom = clamp(state.customFrom);
+                  state.customTo = clamp(state.customTo); state.calView = clamp(state.calView);
+                }
+                if (typeof renderPreloadNote === "function") renderPreloadNote();
+                if (typeof renderRange === "function") renderRange();
+              }
+            } catch (e) {}
+            resolve(d);
+          };
+          s.onerror = function () { window.__chitasDataPromise = null; reject(new Error("data load failed")); };
+          document.head.appendChild(s);
+        });
+        return window.__chitasDataPromise;
+      };
+      window.__loadPdfTools = function () {
+        if (window.__pdfToolsPromise) return window.__pdfToolsPromise;
+        var load = function (src) {
+          return new Promise(function (resolve, reject) {
+            var s = document.createElement("script");
+            s.src = src; s.async = true; s.onload = resolve;
+            s.onerror = function () { reject(new Error(src)); };
+            document.head.appendChild(s);
+          });
+        };
+        window.__pdfToolsPromise = Promise.all([
+          load("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"),
+          load("https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.0/dist/index.js")
+        ]).catch(function (e) { window.__pdfToolsPromise = null; throw e; });
+        return window.__pdfToolsPromise;
+      };
+      /* Start the text download once the shell is on screen; pressing
+         Build also starts it immediately (and waits for it). */
+      (function () {
+        var start = function () { window.__loadChitasData().catch(function () {}); };
+        if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 1200 });
+        else setTimeout(start, 300);
+        var b = document.getElementById("build-btn");
+        if (b) b.addEventListener("pointerdown", start);
+      })();
+    </script>
     <script>
       "use strict";
       /* ================= data =================
@@ -1096,7 +1158,7 @@
         }
       }
       /* ---------------- builder wiring ---------------- */
-      function initBuilder() {
+      function renderPreloadNote() {
         var note = $("preload-note");
         var first = DATA.days[RANGE_MIN], last = DATA.days[RANGE_MAX];
         note.innerHTML = "";
@@ -1111,6 +1173,9 @@
         }
         note.appendChild(document.createTextNode(
           " are available. Text is from Chabad.org. If a section is missing for a day, the booklet marks the gap and links to that day on Chabad.org."));
+      }
+      function initBuilder() {
+        renderPreloadNote();
         $("preset-chips").querySelectorAll("button").forEach(function (c) {
           c.addEventListener("click", function () { choosePreset(c.getAttribute("data-preset")); });
         });
@@ -1155,6 +1220,19 @@
         renderRange();
       }
       function buildBooklet() {
+        if (!window.__chitasDataLoaded) {
+          var btn = $("build-btn"), err0 = $("form-err"), orig = btn.textContent;
+          btn.disabled = true; btn.textContent = "Loading text\u2026"; err0.hidden = true;
+          window.__loadChitasData().then(function () {
+            btn.disabled = false; btn.textContent = orig; buildBooklet();
+          }).catch(function () {
+            btn.disabled = false; btn.textContent = orig;
+            err0.textContent = "The text could not be loaded \u2014 check your connection and press Build booklet again.";
+            err0.hidden = false;
+          });
+          return;
+        }
+        if (window.CHITAS_DATA && window.CHITAS_DATA !== DATA) DATA = window.CHITAS_DATA;
         var err = $("form-err");
         if (state.sections.length === 0) {
           err.textContent = "Choose at least one section to include.";
@@ -1917,6 +1995,11 @@
         var errEl = $("pdf-error"), progEl = $("pdf-progress");
         errEl.hidden = true;
         if (!window.jspdf || !window.jspdf.jsPDF || !window.modernScreenshot) {
+          progEl.textContent = "Loading PDF tools\u2026"; progEl.hidden = false;
+          try { await window.__loadPdfTools(); } catch (e) {}
+          progEl.hidden = true;
+        }
+        if (!window.jspdf || !window.jspdf.jsPDF || !window.modernScreenshot) {
           errEl.textContent = "The PDF tools could not be loaded — check your connection and try again.";
           errEl.hidden = false;
           return;
@@ -1927,6 +2010,7 @@
         btn.textContent = "Building PDF…";
         progEl.hidden = false;
         try {
+          if (window.__fontsReady) await window.__fontsReady;
           if (document.fonts && document.fonts.ready) await document.fonts.ready;
           buildCapture();
           await new Promise(function (r) { setTimeout(r, 60); });
@@ -2067,6 +2151,7 @@
         window.scrollTo(0, 0);
         refreshBooklet();
         repaginateSoon();
+        if (window.__loadPdfTools) setTimeout(function () { window.__loadPdfTools().catch(function () {}); }, 600);
       }
       $("back-btn").addEventListener("click", function () {
         $("booklet-view").hidden = true;
