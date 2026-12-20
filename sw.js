@@ -2,7 +2,7 @@
    Stale-while-revalidate: repeat visits open instantly from cache while a
    fresh copy downloads in the background for next time. Versioned CDN
    libraries and font files are cache-first. Offline still works. */
-const V = "cbb-v6";
+const V = "cbb-v7";
 const SHELL = ["./", "index.html", "assets/icon-192.png", "manifest.webmanifest"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
