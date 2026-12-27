@@ -8,5 +8,6 @@ window.CHITAS_WEEK_FILES = [
   "assets/data/week-2026-12-06.js",
   "assets/data/week-2026-12-13.js",
   "assets/data/week-2026-12-20.js",
-  "assets/data/week-2026-12-27.js"
+  "assets/data/week-2026-12-27.js",
+  "assets/data/week-2027-01-03.js"
 ];
